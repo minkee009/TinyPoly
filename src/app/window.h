@@ -7,7 +7,7 @@
    실패하면 오류를 출력하고 false (window.c) */
 bool WindowOpen(void);
 
-/* 창 아이콘 (도트 큐브) (icon.c) */
+/* 창 아이콘 (도트 목각 자동차) (icon.c) */
 void WindowSetIcon(void);
 
 #endif
