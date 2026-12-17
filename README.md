@@ -43,6 +43,7 @@ and export to OBJ / glTF / GLB.
 
 - **RGBA textures, 128 to 1024**: change the size with the size button in the toolbar (the top-left pixels are kept)
 - **Tools**: UV (`V`), pen (`B`), color picker (`I`), fill (`G`), line, rectangle, circle, area select. Click rectangle/circle again for the filled version
+- **Fill**: fills same-colored pixels that touch up, down, left or right. A new texture starts as an 8×8-pixel checkerboard so the UV layout shows in the 3D view, and same-colored squares only touch at their corners, so one click fills one square
 - **UV editing**: drag, move corners, rotate (`R`), flip (`H`), scale (`T`+drag), nudge with arrow keys, copy/paste
 - **Area select**: move, copy/paste (`Ctrl+C/V`), delete (`Del`)
 - **Color window (`P`)**: saturation/value square, hue bar, alpha, hex input. Separate colors for left and right click (`X` swaps them)
