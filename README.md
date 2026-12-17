@@ -9,7 +9,7 @@
 Build meshes by clicking and dragging in four views, paint 128×128 pixel textures by hand (up to 1024×1024),<br>
 and export to OBJ / glTF / GLB.
 
-![version](https://img.shields.io/badge/version-0.5.6-f8c040)
+![version](https://img.shields.io/badge/version-0.6.0-f8c040)
 ![language](https://img.shields.io/badge/C23-raylib%205.5-3ca0fa)
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8474be)
 ![license](https://img.shields.io/badge/license-MIT-50d250)
@@ -77,6 +77,7 @@ Colors of untextured faces are stored in a strip at the bottom of the texture PN
 - Short notifications (saved, errors) pop up in the bottom-left corner and fade out
 - Text fields: blinking caret, `←` `→` `Home` `End` to move it (`Shift` selects), drag to select, double-click selects a word and triple-click everything, `Ctrl+A/C/X/V`
 - **Languages**: English, 한국어, 日本語, 简体中文, 繁體中文. Pick one with the ⚙ button at the right end of the top bar; it is saved and used next time. Korean, Japanese and Chinese file names show correctly too
+- **Theme**: light or dark, picked with the ☀ / ☾ buttons in the same ⚙ window. Saved like the language
 
 ### Pixel cursors
 ![Cursors](docs/cursors.png)

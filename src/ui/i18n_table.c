@@ -179,6 +179,8 @@ const char *const I18N_TABLE[S_COUNT][LANG_COUNT] = {
 
     /* 설정 창 */
     ROW(S_LANGUAGE,      "language", "언어", "言語", "语言", "語言"),
+    ROW(S_THEME_LIGHT,   "light theme", "밝은 테마", "ライトテーマ", "浅色主题", "淺色主題"),
+    ROW(S_THEME_DARK,    "dark theme", "어두운 테마", "ダークテーマ", "深色主题", "深色主題"),
 
     /* 알림 */
     ROW(S_MSG_NO_UNDO,   "nothing to undo", "되돌릴 작업이 없습니다", "元に戻す操作はありません",

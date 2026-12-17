@@ -3,8 +3,7 @@
 
 #include "core/mesh.h"
 
-/* 음영 단계(0~2)만큼 어둡게. 플랫 셰이딩이라 단계가 뚝뚝 끊기는 도트 느낌 유지 */
-float ShadeFactor(int level);
+/* 음영 단계(0~2)만큼 어둡게 (그늘은 푸른빛이 살짝). 플랫 셰이딩이라 단계가 뚝뚝 끊기는 도트 느낌 유지 */
 Color ShadeColor(Color c, int level);
 
 bool ColorEq(Color a, Color b);

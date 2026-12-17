@@ -12,6 +12,7 @@
 
 typedef struct {
     char lang[16];     /* UI 언어 코드 ("ko", "zh-Hant" ...). 비어 있으면 시스템 언어를 따름 */
+    char theme[16];    /* UI 테마: "light" 또는 "dark". 비어 있거나 모르면 light */
 } Settings;
 
 void SettingsDefaults(Settings *s);

@@ -9,7 +9,7 @@
 在四分视图中点击、拖动来制作网格，亲手绘制 128×128 的像素贴图（最大 1024×1024），<br>
 再导出为 OBJ / glTF / GLB。
 
-![version](https://img.shields.io/badge/version-0.5.6-f8c040)
+![version](https://img.shields.io/badge/version-0.6.0-f8c040)
 ![language](https://img.shields.io/badge/C23-raylib%205.5-3ca0fa)
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8474be)
 ![license](https://img.shields.io/badge/license-MIT-50d250)
@@ -77,6 +77,7 @@
 - 保存、错误等通知会在左下角短暂弹出后淡出
 - 文本框 — 闪烁的光标，`←` `→` `Home` `End` 移动（按住 `Shift` 选择），拖动选择，双击选中单词、三击全选，`Ctrl+A/C/X/V`
 - **语言** — English、한국어、日本語、简体中文、繁體中文。在顶栏最右侧的 ⚙ 按钮中选择，会被保存，下次启动沿用。中文、日文、韩文文件名也能正确显示
+- **主题** — 浅色和深色。在同一个 ⚙ 窗口中用 ☀ / ☾ 按钮选择，和语言一样会被保存
 
 ### 像素光标
 ![光标](cursors.png)

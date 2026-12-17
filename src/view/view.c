@@ -73,11 +73,14 @@ void ViewUploadTexture(App *a) {
     a->tex_rect_dirty = false;
 }
 
+/* 뷰를 r에 꽉 채움. 렌더 텍스처는 도트 크기로 올림해서, r이 도트 크기의 배수가 아니어도
+   뷰 사이 분할선이 늘 2px로 남게 한다 */
 static void SetRect(App *a, Viewport *vp, Rectangle r) {
-    int rtw = (int)r.width / a->pixel, rth = (int)r.height / a->pixel;
+    int rtw = ((int)r.width + a->pixel - 1) / a->pixel, rth = ((int)r.height + a->pixel - 1) / a->pixel;
     if (rtw < 1) rtw = 1;
     if (rth < 1) rth = 1;
-    vp->rect = (Rectangle){ r.x, r.y, (float)(rtw * a->pixel), (float)(rth * a->pixel) };
+    vp->rect = r;
+    vp->draw = (Rectangle){ r.x, r.y, (float)(rtw * a->pixel), (float)(rth * a->pixel) };
     if (rtw != vp->rtw || rth != vp->rth || !IsRenderTextureValid(vp->rt)) {
         if (IsRenderTextureValid(vp->rt)) UnloadRenderTexture(vp->rt);
         vp->rt = LoadRenderTexture(rtw, rth);
@@ -153,7 +156,7 @@ int ViewAt(const App *a, Vector2 m) {
 
 Ray ViewRay(const Viewport *vp, Vector2 m) {
     Vector2 local = { m.x - vp->rect.x, m.y - vp->rect.y };
-    return GetScreenToWorldRayEx(local, vp->cam, (int)vp->rect.width, (int)vp->rect.height);
+    return GetScreenToWorldRayEx(local, vp->cam, (int)vp->draw.width, (int)vp->draw.height);
 }
 
 bool ViewProject(const Viewport *vp, Vector3 p, Vector2 *out) {
@@ -161,12 +164,12 @@ bool ViewProject(const Viewport *vp, Vector3 p, Vector2 *out) {
         Vector3 fwd = Vector3Subtract(vp->cam.target, vp->cam.position);
         if (Vector3DotProduct(Vector3Subtract(p, vp->cam.position), fwd) <= 0.01f) return false;
     }
-    Vector2 s = GetWorldToScreenEx(p, vp->cam, (int)vp->rect.width, (int)vp->rect.height);
+    Vector2 s = GetWorldToScreenEx(p, vp->cam, (int)vp->draw.width, (int)vp->draw.height);
     *out = (Vector2){ s.x + vp->rect.x, s.y + vp->rect.y };
     return true;
 }
 
 float ViewUnitsPerPixel(const App *a, const Viewport *vp) {
     float h = vp->kind == VIEW_3D ? 2.0f * a->dist * tanf(22.5f * DEG2RAD) : vp->zoom;
-    return h / vp->rect.height;
+    return h / vp->draw.height;
 }

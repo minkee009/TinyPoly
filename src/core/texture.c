@@ -11,14 +11,11 @@ const Color DEFAULT_PALETTE[16] = {
     {  60, 160, 250, 255 }, { 132, 116, 190, 255 }, { 248, 128, 170, 255 }, { 252, 200, 164, 255 },
 };
 
-float ShadeFactor(int level) {
-    static const float k[3] = { 1.0f, 0.78f, 0.58f };
-    return k[level < 0 ? 0 : level > 2 ? 2 : level];
-}
-
+/* 면 방향에 따른 음영: 0 밝은 면, 1 옆면, 2 그늘. 그늘은 푸른빛이 살짝 돌게 (r < g < b) */
 Color ShadeColor(Color c, int level) {
-    float k = ShadeFactor(level);
-    return (Color){ (unsigned char)(c.r * k), (unsigned char)(c.g * k), (unsigned char)(c.b * k), c.a };
+    static const float k[3][3] = { { 1.0f, 1.0f, 1.0f }, { 0.86f, 0.89f, 0.92f }, { 0.75f, 0.79f, 0.83f } };
+    const float *f = k[level < 0 ? 0 : level > 2 ? 2 : level];
+    return (Color){ (unsigned char)(c.r * f[0]), (unsigned char)(c.g * f[1]), (unsigned char)(c.b * f[2]), c.a };
 }
 
 bool ColorEq(Color a, Color b) {

@@ -7,6 +7,7 @@
 #include "app/state.h"
 #include "app/settings.h"
 #include "ui/i18n.h"
+#include "ui/theme.h"
 
 #define TOPBAR_H 30
 #define VERT_RING_R 6              /* 정점 강조 원 반지름 (뷰 도트 단위). 3D 뷰는 이 안을 누르면 정점 선택 */
@@ -26,6 +27,8 @@ typedef enum {
 typedef struct {
     int kind;
     Rectangle rect;            /* 화면 영역. w == 0이면 숨김 */
+    Rectangle draw;            /* 렌더 텍스처를 펼친 영역: rect와 같은 곳에서 시작해 도트 크기 배수로 올림
+                                  (rect보다 한 칸까지 큼, 넘친 부분은 잘라 그림). 화면 ↔ 월드 변환은 이 크기로 */
     RenderTexture2D rt;
     int rtw, rth;
     Camera3D cam;
@@ -105,6 +108,7 @@ Object *AppActive(App *a);
 void AppSelectMesh(App *a, int i);
 void AppOpenMenu(App *a, MenuKind m);
 void AppSetLanguage(App *a, Lang l);   /* UI 언어를 바꾸고 설정에 저장 */
+void AppSetTheme(App *a, ThemeKind k); /* UI 테마(theme.h)를 바꾸고 설정에 저장 */
 
 /* 수명: 창을 연 뒤 init, 매 프레임 update → draw, 창을 닫은 뒤 shutdown */
 void AppInit(App *a);

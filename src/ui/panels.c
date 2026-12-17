@@ -84,7 +84,7 @@ void PanelSelectionBar(App *a, int *top) {
         if (UIIconButton(ctx, UI_ICON_EXTRUDE, TK(S_EXTRUDE, "E"), false)) ModelExtrude(a);
         if (UIIconButton(ctx, UI_ICON_DEL_FACE, TK(S_DELETE_FACE, "X"), false)) ModelDeleteFaces(a);
         mu_Rect r = mu_layout_next(ctx);
-        mu_draw_rect(ctx, mu_rect(r.x + r.w / 2 - 1, r.y + 3, 2, r.h - 6), (mu_Color)THEME_BUTTON_HOV);
+        mu_draw_rect(ctx, mu_rect(r.x + r.w / 2 - 1, r.y + 3, 2, r.h - 6), MUC(TH->line_mid));
         o = AppActive(a);
         Face *f = o ? ObjFirstSelectedFace(o) : NULL;
         if (f && UISwatchButton(ctx, f->color, T(S_TIP_FACE_COLOR), a->menu == MENU_FACECOLOR))
@@ -306,7 +306,7 @@ void PanelToast(const App *a) {
     if (!a->msg[0] || GetTime() - a->msg_time > 3.0) return;
     Vector2 ts = FontMeasure(a->msg);
     Rectangle r = { 10, GetScreenHeight() - ts.y - 22, ts.x + 16, ts.y + 10 };
-    UIFillRound((Rectangle){ r.x - 2, r.y - 2, r.width + 4, r.height + 4 }, (Color)THEME_TIP_BORDER);
-    UIFillRound(r, (Color)THEME_DARK);
-    FontDraw(a->msg, (Vector2){ r.x + 8, r.y + 5 }, (Color)THEME_TIP_TEXT);
+    UIFillRound((Rectangle){ r.x - 2, r.y - 2, r.width + 4, r.height + 4 }, TH->tip_border);
+    UIFillRound(r, TH->tip_bg);
+    FontDraw(a->msg, (Vector2){ r.x + 8, r.y + 5 }, TH->tip_text);
 }

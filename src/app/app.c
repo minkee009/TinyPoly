@@ -86,6 +86,13 @@ void AppSetLanguage(App *a, Lang l) {
     if (!SettingsSave(&a->settings)) TraceLog(LOG_WARNING, "SETTINGS: could not save %s", SettingsPath());
 }
 
+void AppSetTheme(App *a, ThemeKind k) {
+    ThemeSet(k);
+    UIApplyTheme(a->ui);
+    snprintf(a->settings.theme, sizeof a->settings.theme, "%s", ThemeCode(k));
+    if (!SettingsSave(&a->settings)) TraceLog(LOG_WARNING, "SETTINGS: could not save %s", SettingsPath());
+}
+
 /* ---- 수명 ---- */
 
 void AppInit(App *a) {
@@ -110,8 +117,9 @@ void AppInit(App *a) {
     snprintf(a->path, sizeof a->path, "model.tpm");
 
     a->ui = malloc(sizeof(mu_Context));
-    UIInit(a->ui);
     SettingsLoad(&a->settings);
+    ThemeSet(ThemeFromCode(a->settings.theme));
+    UIInit(a->ui);
     UISetLanguage(StartLanguage(&a->settings));
     ViewInit(a);
 
@@ -203,12 +211,14 @@ void AppUpdate(App *a) {
 
 void AppDraw(App *a) {
     BeginDrawing();
-    ClearBackground((Color)THEME_CLEAR);
+    ClearBackground(TH->clear);
+    /* 뷰·텍스처 칸 사이 2px 틈이 분할선이 되도록 아래 영역을 선 색으로 */
+    DrawRectangle(0, TOPBAR_H, GetScreenWidth(), GetScreenHeight() - TOPBAR_H, TH->line);
     ViewUploadTexture(a);
     if (a->mode == MODE_TEXTURE) PaintDraw(a);
     for (int i = 0; i < VIEW_COUNT; i++)
         if (a->views[i].rect.width > 0) ViewDraw(a, &a->views[i]);
-    DrawRectangle(0, 0, GetScreenWidth(), TOPBAR_H, (Color)THEME_PANEL);
+    UIDrawBar((Rectangle){ 0, 0, (float)GetScreenWidth(), TOPBAR_H });
     PanelToast(a);
     UIRender(a->ui);
     UITooltipDraw();

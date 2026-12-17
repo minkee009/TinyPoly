@@ -3,7 +3,7 @@
 #include "paint/paint.h"
 #include "ui/ui.h"
 
-/* 도트 커서. X: 테두리, W: 채움, A: 강조색(노랑), C: 상황에 따른 색(현재 색 등), 공백: 투명 */
+/* 도트 커서. X: 테두리, W: 채움, A: 강조색(주황), C: 상황에 따른 색(현재 색 등), 공백: 투명 */
 typedef struct {
     const char *rows[16];
     int hot_x, hot_y;          /* 클릭 지점 */
@@ -157,10 +157,10 @@ static const CursorArt ART[CURSOR_COUNT] = {
 
 static void DrawArt(const CursorArt *art, Vector2 m, Color dyn) {
     const int s = UI_FONT_SCALE;
-    const Color outline = { 20, 18, 28, 255 };
-    const Color fill = { 248, 244, 236, 255 };
-    const Color accent = { 255, 200, 60, 255 };
-    const Color shadow = { 0, 0, 0, 90 };
+    const Color outline = { 30, 34, 42, 255 };
+    const Color fill = { 255, 255, 255, 255 };
+    const Color accent = { 240, 150, 58, 255 };
+    const Color shadow = { 16, 28, 48, 80 };
     int ox = (int)m.x - art->hot_x * s, oy = (int)m.y - art->hot_y * s;
 
     /* 그림자 먼저 (오른쪽 아래로 한 칸) */
