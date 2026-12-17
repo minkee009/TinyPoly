@@ -154,7 +154,7 @@ static void MenuBody(App *a, int width) {
         if (!o) { ClosePopup(ctx); break; }
         mu_layout_row(ctx, 1, w1, 0);
         mu_label(ctx, "name");
-        UITextbox(ctx, o->name, sizeof o->name);
+        if (UITextbox(ctx, o->name, sizeof o->name) & MU_RES_CHANGE) a->dirty = true;
         int hidden = o->hidden, locked = o->locked;
         if (mu_checkbox(ctx, "hidden", &hidden) & MU_RES_CHANGE) { AppMark(a); o = AppActive(a); o->hidden = hidden; }
         if (mu_checkbox(ctx, "locked", &locked) & MU_RES_CHANGE) { AppMark(a); o = AppActive(a); o->locked = locked; }

@@ -203,7 +203,7 @@ Debugging needs Microsoft's **C/C++ extension** (`ms-vscode.cpptools`); VS Code 
 - [ ] Animation timeline
 - [ ] GIF / sprite sheet export
 - [ ] Folders in the project window
-- [ ] Warning when closing without saving
+- [x] Warning when closing without saving
 - [ ] Non-Latin file names (UI font)
 
 ---

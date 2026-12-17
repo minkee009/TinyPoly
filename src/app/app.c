@@ -134,7 +134,7 @@ static void BuildUI(App *a) {
     if (a->show_color) PanelColor(a);
     if (a->show_export) PanelExport(a);
     MenuUpdate(a, bar_top);
-    ProjectBrowserUpdate(a);
+    ProjectDialogUpdate(a);
     mu_end(ctx);
 }
 
@@ -152,8 +152,8 @@ void AppUpdate(App *a) {
     /* 직전 프레임 기준: 마우스가 UI 창 위인지, 메뉴가 열려 있었는지 */
     a->ui_hover = a->ui->next_hover_root != NULL;
     bool menu_was_open = a->menu != MENU_NONE;
-    /* 파일 탐색 창이 떠 있으면 단축키와 뷰 조작을 막는다 */
-    bool typing = a->ui->focus != 0 || ProjectBrowserOpen();
+    /* 파일 탐색 창이나 저장 확인 창이 떠 있으면 단축키와 뷰 조작을 막는다 */
+    bool typing = a->ui->focus != 0 || ProjectDialogOpen();
     bool clicked = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || IsMouseButtonPressed(MOUSE_BUTTON_RIGHT);
     bool input_ok = !typing && !(menu_was_open && clicked);
 
