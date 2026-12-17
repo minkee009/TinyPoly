@@ -85,7 +85,7 @@ void UVCopy(App *a) {
         if (o->faces[i].sel) {
             a->uv_clip_n = o->faces[i].n;
             memcpy(a->uv_clip, o->faces[i].uv, sizeof(Vector2) * (size_t)a->uv_clip_n);
-            AppMsg(a, "copied uv");
+            AppMsg(a, "%s", T(S_MSG_COPIED_UV));
             return;
         }
 }
@@ -100,7 +100,7 @@ void UVPaste(App *a) {
             memcpy(o->faces[i].uv, a->uv_clip, sizeof(Vector2) * (size_t)a->uv_clip_n);
             n++;
         }
-    if (!n) AppMsg(a, "uv paste: face has a different vertex count");
+    if (!n) AppMsg(a, "%s", T(S_MSG_UV_PASTE_FAIL));
 }
 
 void UVNudge(App *a, Vector2 d) {

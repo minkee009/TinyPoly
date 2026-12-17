@@ -5,6 +5,7 @@
 #include "core/texture.h"
 #include "paint/texview.h"
 #include "ui/ui.h"
+#include "ui/font.h"
 #include "paint/uv.h"
 #include "view/view.h"
 #include <raymath.h>
@@ -75,7 +76,7 @@ static void SelCopy(App *a) {
     a->paint.cw = a->paint.sw; a->paint.ch = a->paint.sh;
     free(a->paint.clip);
     a->paint.clip = CopyRegion(a, a->paint.sx, a->paint.sy, a->paint.sw, a->paint.sh);
-    AppMsg(a, "copied %dx%d pixels", a->paint.cw, a->paint.ch);
+    AppMsg(a, T(S_MSG_COPIED_PX), a->paint.cw, a->paint.ch);
 }
 
 static void SelPaste(App *a) {
@@ -345,9 +346,9 @@ static void DrawToolbar(App *a) {
     DrawRectangle((int)c.x, (int)c.y, (int)c.width, TOOLBAR_H, (Color){ 30, 28, 40, 255 });
     static const int icons[TOOL_COUNT] = { UI_ICON_UV, UI_ICON_PEN, UI_ICON_PICK, UI_ICON_FILL,
                                            UI_ICON_LINE, UI_ICON_RECT, UI_ICON_CIRCLE, UI_ICON_SELECT };
-    static const char *tips[TOOL_COUNT] = { "uv edit (V)", "pen (B)", "pick color (I, ctrl+click)", "fill (G)",
-                                            "line", "rect (click again: filled)", "circle (click again: filled)",
-                                            "select area" };
+    const char *tips[TOOL_COUNT] = { TK(S_TOOL_UV, "V"), TK(S_TOOL_PEN, "B"), TK(S_TOOL_PICK, "I, ctrl+click"),
+                                     TK(S_TOOL_FILL, "G"), T(S_TOOL_LINE), T(S_TOOL_RECT), T(S_TOOL_CIRCLE),
+                                     T(S_TOOL_SELECT) };
     float x = c.x + 4, y = c.y + 3, h = TOOLBAR_H - 6, B = 30;
     for (int i = 0; i < TOOL_COUNT; i++) {
         int icon = icons[i];
@@ -357,32 +358,32 @@ static void DrawToolbar(App *a) {
         x += B + 3;
     }
     x += 10;
-    if (UIIconButtonRect((Rectangle){ x, y, B, h }, UI_ICON_GRID, "pixel grid", a->tex_grid, a->ui_hover))
+    if (UIIconButtonRect((Rectangle){ x, y, B, h }, UI_ICON_GRID, T(S_PIXEL_GRID), a->tex_grid, a->ui_hover))
         a->tex_grid = !a->tex_grid;
     x += B + 10;
 
     /* 텍스처 크기 (누르면 크기 메뉴) */
     char size[24];
     snprintf(size, sizeof size, "%dx%d", TexW(a), TexH(a));
-    float sw = MeasureTextEx(GetFontDefault(), size, 20, 2).x + 12;
+    float sw = FontMeasure(size).x + 12;
     if (UIButtonRect((Rectangle){ x, y, sw, h }, size, a->menu == MENU_TEXSIZE, a->ui_hover))
         AppOpenMenu(a, MENU_TEXSIZE);
     x += sw + 10;
 
     Rectangle ar = TexViewArea(a);
     Vector2 center = { ar.x + ar.width / 2, ar.y + ar.height / 2 };
-    if (UIIconButtonRect((Rectangle){ x, y, B, h }, UI_ICON_ZOOM_OUT, "zoom out", false, a->ui_hover))
+    if (UIIconButtonRect((Rectangle){ x, y, B, h }, UI_ICON_ZOOM_OUT, T(S_ZOOM_OUT), false, a->ui_hover))
         TexViewZoomStep(a, -1, center);
     x += B + 3;
-    if (UIIconButtonRect((Rectangle){ x, y, B, h }, UI_ICON_ZOOM_IN, "zoom in", false, a->ui_hover))
+    if (UIIconButtonRect((Rectangle){ x, y, B, h }, UI_ICON_ZOOM_IN, T(S_ZOOM_IN), false, a->ui_hover))
         TexViewZoomStep(a, 1, center);
     x += B + 3;
-    if (UIIconButtonRect((Rectangle){ x, y, B, h }, UI_ICON_FIT, "fit to window", a->tex_zoom == 0, a->ui_hover))
+    if (UIIconButtonRect((Rectangle){ x, y, B, h }, UI_ICON_FIT, T(S_ZOOM_FIT), a->tex_zoom == 0, a->ui_hover))
         TexViewZoomFit(a);
     x += B + 6;
     char pct[16];
     snprintf(pct, sizeof pct, "%d%%", (int)lroundf(TexViewScale(a) * 100));
-    DrawTextEx(GetFontDefault(), pct, (Vector2){ x, y + 2 }, 20, 2, (Color){ 200, 196, 210, 255 });
+    FontDraw(pct, (Vector2){ x, y + (h - FontLineHeight()) / 2 }, (Color){ 200, 196, 210, 255 });
 }
 
 void PaintDraw(App *a) {

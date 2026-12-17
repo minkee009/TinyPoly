@@ -4,6 +4,7 @@
 #include "paint/paint.h"
 #include "core/texture.h"
 #include "ui/ui.h"
+#include "ui/i18n.h"
 #include <stdio.h>
 
 /* 파일 탐색 창이 무엇을 위해 열렸는지 */
@@ -30,7 +31,7 @@ static void NewProject(App *a) {
     a->dirty = false;
     a->tex_dirty = true;
     a->pal_sel = -1;
-    AppMsg(a, "new project");
+    AppMsg(a, "%s", T(S_MSG_NEW));
 }
 
 static void RunPending(App *a) {
@@ -39,7 +40,7 @@ static void RunPending(App *a) {
     g_save_then = false;
     switch (p) {
     case PENDING_NEW:       NewProject(a); break;
-    case PENDING_OPEN:      FbOpen(&g_fb, FB_OPEN, "open project", ".tpm", false, a->has_path ? a->path : NULL); break;
+    case PENDING_OPEN:      FbOpen(&g_fb, FB_OPEN, T(S_FB_OPEN), ".tpm", false, a->has_path ? a->path : NULL); break;
     case PENDING_OPEN_PATH: OpenPath(a, g_pending_path); break;
     case PENDING_QUIT:      g_quit = true; break;
     default:                break;
@@ -76,14 +77,14 @@ static void SaveTo(App *a, const char *path) {
         if (path != a->path) snprintf(a->path, sizeof a->path, "%s", path);
         a->has_path = true;
         a->dirty = false;
-        AppMsg(a, "saved %s", a->path);
+        AppMsg(a, T(S_MSG_SAVED), a->path);
     } else {
-        AppMsg(a, "save failed: %s", path);
+        AppMsg(a, T(S_MSG_SAVE_FAILED), path);
     }
 }
 
 void ProjectSaveAs(App *a) {
-    FbOpen(&g_fb, FB_SAVE, "save project", ".tpm", true, a->path);
+    FbOpen(&g_fb, FB_SAVE, T(S_FB_SAVE), ".tpm", true, a->path);
 }
 
 void ProjectSave(App *a) {
@@ -100,9 +101,9 @@ static void OpenPath(App *a, const char *path) {
         a->dirty = false;
         a->tex_dirty = true;
         a->pal_sel = -1;
-        AppMsg(a, "opened %s", a->path);
+        AppMsg(a, T(S_MSG_OPENED), a->path);
     } else {
-        AppMsg(a, "open failed: %s", path);
+        AppMsg(a, T(S_MSG_OPEN_FAILED), path);
     }
 }
 
@@ -115,27 +116,27 @@ static void ImportPNG(App *a, const char *path) {
     if (TexImportPNG(&a->scene, path)) {
         PaintResetSelection(a);
         a->tex_dirty = true;
-        AppMsg(a, "imported %s (%dx%d)", path, a->scene.tex->w, a->scene.tex->h);
+        AppMsg(a, T(S_MSG_IMPORTED), path, a->scene.tex->w, a->scene.tex->h);
     } else {
-        AppMsg(a, "import failed: %s", path);
+        AppMsg(a, T(S_MSG_IMPORT_FAILED), path);
     }
 }
 
 void ProjectImportPNG(App *a) {
-    FbOpen(&g_fb, FB_IMPORT_PNG, "import texture (png)", ".png", false, a->has_path ? a->path : NULL);
+    FbOpen(&g_fb, FB_IMPORT_PNG, T(S_FB_IMPORT), ".png", false, a->has_path ? a->path : NULL);
 }
 
 /* 프로젝트 이름을 기본값으로 폴더 이름 또는 zip 파일 위치를 묻는다 */
 void ProjectExport(App *a) {
     char start[sizeof a->path];
     PathWithExt(start, sizeof start, a->path, a->exp_zip ? ".zip" : "");
-    if (a->exp_zip) FbOpen(&g_fb, FB_EXPORT, "export to zip", ".zip", true, start);
-    else FbOpen(&g_fb, FB_EXPORT, "export to folder (type a folder name)", "", true, start);
+    if (a->exp_zip) FbOpen(&g_fb, FB_EXPORT, T(S_FB_EXPORT_ZIP), ".zip", true, start);
+    else FbOpen(&g_fb, FB_EXPORT, T(S_FB_EXPORT_DIR), "", true, start);
 }
 
 static void ExportTo(App *a, const char *out) {
     bool ok = ExportScene(&a->scene, (ExportFormat)a->exp_format, a->exp_zip, out);
-    AppMsg(a, ok ? "exported %s" : "export failed: %s", out);
+    AppMsg(a, T(ok ? S_MSG_EXPORTED : S_MSG_EXPORT_FAILED), out);
     if (ok) a->show_export = 0;
 }
 
@@ -149,7 +150,7 @@ void ProjectHandleDrops(App *a) {
         } else if (IsFileExtension(p, ".png")) {
             ImportPNG(a, p);
         } else {
-            AppMsg(a, "drop a .tpm project or a .png texture");
+            AppMsg(a, "%s", T(S_MSG_DROP));
         }
     }
     UnloadDroppedFiles(files);
@@ -161,9 +162,9 @@ bool ProjectDialogOpen(void) {
 
 static const char *PendingVerb(void) {
     switch (g_pending) {
-    case PENDING_NEW:  return "save before starting a new project?";
-    case PENDING_QUIT: return "save before closing?";
-    default:           return "save before opening another project?";
+    case PENDING_NEW:  return T(S_ASK_NEW);
+    case PENDING_QUIT: return T(S_ASK_QUIT);
+    default:           return T(S_ASK_OPEN);
     }
 }
 
@@ -175,19 +176,19 @@ static void AskUpdate(App *a) {
     int W = GetScreenWidth(), H = GetScreenHeight();
     mu_Rect r = mu_rect(W / 2 - 230, H / 2 - 60, 460, 120);
     bool closed;
-    if (!UIBeginWindow(ctx, "unsaved changes", r, MU_OPT_NORESIZE | MU_OPT_NOSCROLL, &closed)) {
+    if (!UIBeginWindow(ctx, T(S_UNSAVED_TITLE), r, MU_OPT_NORESIZE | MU_OPT_NOSCROLL, &closed)) {
         if (closed) { g_ask = false; g_pending = PENDING_NONE; }
         return;
     }
     mu_bring_to_front(ctx, mu_get_current_container(ctx));
 
     char line[300];
-    snprintf(line, sizeof line, "%s has unsaved changes.", GetFileName(a->path));
+    snprintf(line, sizeof line, T(S_HAS_UNSAVED), GetFileName(a->path));
     mu_layout_row(ctx, 1, (int[]){ -1 }, 0);
     mu_label(ctx, line);
     mu_label(ctx, PendingVerb());
     mu_layout_row(ctx, 3, (int[]){ 130, 150, -1 }, 0);
-    if (mu_button(ctx, "save")) {
+    if (mu_button(ctx, T(S_SAVE))) {
         g_ask = false;
         if (a->has_path) {
             SaveTo(a, a->path);
@@ -198,8 +199,8 @@ static void AskUpdate(App *a) {
             ProjectSaveAs(a);
         }
     }
-    if (mu_button(ctx, "don't save")) { g_ask = false; RunPending(a); }
-    if (mu_button(ctx, "cancel")) { g_ask = false; g_pending = PENDING_NONE; }
+    if (mu_button(ctx, T(S_DONT_SAVE))) { g_ask = false; RunPending(a); }
+    if (mu_button(ctx, T(S_CANCEL))) { g_ask = false; g_pending = PENDING_NONE; }
     UIEndWindow(ctx);
 }
 

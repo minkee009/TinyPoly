@@ -5,6 +5,8 @@
 #include <microui/microui.h>
 #include "core/mesh.h"
 #include "app/state.h"
+#include "app/settings.h"
+#include "ui/i18n.h"
 
 #define TOPBAR_H 30
 #define VERT_RING_R 6              /* 정점 강조 원 반지름 (뷰 도트 단위). 3D 뷰는 이 안을 누르면 정점 선택 */
@@ -65,7 +67,7 @@ typedef struct {
     bool open_menu;            /* 이번 프레임에 팝업을 연다 */
     int menu_view;
     Vector3 add_at, add_up;
-    int show_overview, show_color, show_export;
+    int show_overview, show_color, show_export, show_settings;
     int rename_idx;
     int exp_format, exp_zip;   /* 내보내기 창 설정 */
 
@@ -92,6 +94,7 @@ typedef struct {
     /* 지금 좌클릭하면 고를 대상 (없으면 -1). face와 vert가 둘 다 -1이면 메쉬 전체 */
     int hover_obj, hover_face, hover_vert;
     mu_Context *ui;
+    Settings settings;         /* 이 컴퓨터에 남는 앱 설정 (settings.h) */
 } App;
 
 void AppMsg(App *a, const char *fmt, ...);
@@ -101,6 +104,7 @@ void AppRedo(App *a);
 Object *AppActive(App *a);
 void AppSelectMesh(App *a, int i);
 void AppOpenMenu(App *a, MenuKind m);
+void AppSetLanguage(App *a, Lang l);   /* UI 언어를 바꾸고 설정에 저장 */
 
 /* 수명: 창을 연 뒤 init, 매 프레임 update → draw, 창을 닫은 뒤 shutdown */
 void AppInit(App *a);
