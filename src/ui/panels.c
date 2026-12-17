@@ -129,7 +129,9 @@ void PanelOverview(App *a) {
         }
         o = &s->objs[i];
         if (a->rename_idx == i) {
-            if (UITextbox(ctx, o->name, sizeof o->name) & MU_RES_SUBMIT) a->rename_idx = -1;
+            int res = UITextbox(ctx, o->name, sizeof o->name);
+            if (res & MU_RES_CHANGE) a->dirty = true;
+            if (res & MU_RES_SUBMIT) a->rename_idx = -1;
         } else {
             char label[48];
             snprintf(label, sizeof label, i == s->active ? "> %s" : "%s", o->name);
