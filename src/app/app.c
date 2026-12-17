@@ -67,16 +67,38 @@ void AppOpenMenu(App *a, MenuKind m) {
 
 /* ---- 언어 ---- */
 
-/* 저장한 언어가 있으면 그것, 없으면 시스템 언어 (Linux/macOS는 LANG 같은 환경 변수) */
+#if defined(_WIN32)
+/* windows.h는 raylib와 이름이 겹치므로 (CloseWindow, Rectangle ...) 필요한 함수만 선언 */
+__declspec(dllimport) unsigned short __stdcall GetUserDefaultUILanguage(void);
+
+/* Windows 표시 언어 (LANGID). Git Bash가 설정하는 LANG 대신 이것을 따름 */
+static Lang WindowsUILanguage(void) {
+    unsigned short id = GetUserDefaultUILanguage();
+    switch (id & 0x3FF) {          /* 주 언어 */
+    case 0x12: return LANG_KO;
+    case 0x11: return LANG_JA;
+    case 0x04:                     /* 대만, 홍콩, 마카오, zh-Hant 는 번체 */
+        return (id == 0x0404 || id == 0x0C04 || id == 0x1404 || id == 0x7C04) ? LANG_ZH_HANT : LANG_ZH_HANS;
+    default:   return LANG_EN;
+    }
+}
+#endif
+
+/* 저장한 언어가 있으면 그것, 없으면 시스템 언어
+   (Windows는 표시 언어, Linux/macOS는 LANG 같은 환경 변수) */
 static Lang StartLanguage(const Settings *s) {
     Lang l = LangFromCode(s->lang);
     if (l != LANG_COUNT) return l;
+#if defined(_WIN32)
+    return WindowsUILanguage();
+#else
     const char *env[] = { "LC_ALL", "LC_MESSAGES", "LANG" };
     for (int i = 0; i < 3; i++) {
         const char *v = getenv(env[i]);
         if (v && *v) return LangFromLocale(v);
     }
     return LANG_EN;
+#endif
 }
 
 void AppSetLanguage(App *a, Lang l) {
