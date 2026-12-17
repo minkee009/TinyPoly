@@ -637,7 +637,7 @@ void UITooltipDraw(void) {
 bool UIIconButtonRect(Rectangle r, int icon, const char *tip, bool active, bool blocked) {
     Vector2 m = GetMousePosition();
     bool hover = !blocked && CheckCollisionPointRec(m, r);
-    Color bg = active ? (Color)THEME_TOOL_ON : hover ? (Color)THEME_BUTTON_HOV : (Color)THEME_BUTTON_FLAT;
+    Color bg = active ? (Color)THEME_SEL : hover ? (Color)THEME_BUTTON_HOV : (Color)THEME_BUTTON_FLAT;
     UIFillRound(r, bg);
     UIDrawPixelIcon(icon, (mu_Rect){ (int)r.x, (int)r.y, (int)r.width, (int)r.height }, (Color){ 230, 230, 230, 255 });
     if (tip && hover) {
@@ -656,7 +656,7 @@ bool UIIconButtonRect(Rectangle r, int icon, const char *tip, bool active, bool 
 bool UIButtonRect(Rectangle r, const char *label, bool active, bool blocked) {
     Vector2 m = GetMousePosition();
     bool hover = !blocked && CheckCollisionPointRec(m, r);
-    Color bg = active ? (Color)THEME_TOOL_ON : hover ? (Color)THEME_BUTTON_HOV : (Color)THEME_BUTTON_FLAT;
+    Color bg = active ? (Color)THEME_SEL : hover ? (Color)THEME_BUTTON_HOV : (Color)THEME_BUTTON_FLAT;
     UIFillRound(r, bg);
     Vector2 ts = FontMeasure(label);
     FontDraw(label, (Vector2){ r.x + (int)((r.width - ts.x) / 2), r.y + (int)((r.height - ts.y) / 2) }, WHITE);

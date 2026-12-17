@@ -2,7 +2,7 @@
 #define TINYPOLY_UI_THEME_H
 
 /* UI 색을 한곳에 모아 둠. 배경과 버튼은 스틸 블루 쪽으로 살짝 푸른 회색,
-   창 UI에서 켜진 버튼은 스틸 블루. 노란 강조색은 아이콘 점, 툴팁·알림 테두리, 텍스처 도구줄에서 그대로 씀 */
+   켜진 버튼은 스틸 블루. 노란 강조색은 아이콘 점, 툴팁·알림 테두리에서 그대로 씀 */
 
 #include <raylib.h>
 
@@ -21,13 +21,10 @@
 #define THEME_BUTTON_PRS  THEME_RGB(104, 117, 140)
 #define THEME_BUTTON_FLAT THEME_RGB(50, 57, 68)     /* raylib로 직접 그리는 버튼의 평소 색 */
 
-/* 창 UI에서 켜진 버튼 (평소 / 올림 / 누름): 스틸 블루 */
+/* 켜진 버튼 (평소 / 올림 / 누름): 스틸 블루. 텍스처 도구줄은 평소 색만 씀 */
 #define THEME_SEL         THEME_RGB(58, 92, 150)
 #define THEME_SEL_HOV     THEME_RGB(71, 112, 183)
 #define THEME_SEL_PRS     THEME_RGB(82, 131, 213)
-
-/* 텍스처 도구줄에서 켜진 버튼: 노란 강조색 계열 */
-#define THEME_TOOL_ON     THEME_RGB(120, 104, 60)
 
 /* 선 */
 #define THEME_LINE        THEME_RGB(48, 55, 66)     /* 뷰 테두리 */
