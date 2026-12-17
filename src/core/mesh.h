@@ -10,8 +10,8 @@
 #define MIN_TEX_SIZE   16
 #define MAX_TEX_SIZE   1024
 
-/* 새 씬의 3D 뷰 배경색: 푸른빛 없는 중간 회색. 씬 파일에는 씬마다 저장됨 */
-#define DEFAULT_SCENE_BG ((Color){ 46, 48, 52, 255 })   /* #2E3034 */
+/* 새 씬의 3D 뷰 배경색: 남색 (기본 팔레트 2번과 같은 색). 씬 파일에는 씬마다 저장됨 */
+#define DEFAULT_SCENE_BG ((Color){ 42, 46, 84, 255 })   /* #2A2E54 */
 
 typedef struct {
     Vector3 p;
