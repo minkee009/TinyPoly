@@ -1,4 +1,5 @@
 #include "ui/font.h"
+#include "ui/font_data.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -18,7 +19,7 @@
 
 #define MAX_CP    0x30000         /* 이보다 큰 글자는 '?'로 */
 
-static unsigned char *g_base, *g_overlay;
+static const unsigned char *g_base, *g_overlay;   /* 실행 파일 안의 글꼴 (font_data.h) */
 static int g_base_size, g_overlay_size;
 static Font g_font;
 static bool g_loaded;             /* g_font가 우리 아틀라스 (아니면 raylib 기본 글꼴) */
@@ -31,13 +32,14 @@ static bool g_dirty;
 static bool Bit(const uint8_t *s, int cp) { return (s[cp >> 3] >> (cp & 7)) & 1; }
 static void SetBit(uint8_t *s, int cp) { s[cp >> 3] |= (uint8_t)(1 << (cp & 7)); }
 
-/* 실행 파일 옆 fonts/ 또는 (개발 중) 작업 폴더의 assets/fonts/ */
-static unsigned char *LoadFontFile(const char *name, int *size) {
-    char path[1024];
-    snprintf(path, sizeof path, "%sfonts/%s", GetApplicationDirectory(), name);
-    if (!FileExists(path)) snprintf(path, sizeof path, "assets/fonts/%s", name);
-    if (!FileExists(path)) return NULL;
-    return LoadFileData(path, size);
+/* 실행 파일 안에 넣은 글꼴에서 찾음 (빌드할 때 assets/fonts 에서 넣음) */
+static const unsigned char *FindFont(const char *name, int *size) {
+    for (int i = 0; i < EMBEDDED_FILE_COUNT; i++)
+        if (strcmp(EMBEDDED_FILES[i].name, name) == 0) {
+            *size = EMBEDDED_FILES[i].size;
+            return EMBEDDED_FILES[i].data;
+        }
+    return NULL;
 }
 
 static void Want(int cp) {
@@ -144,7 +146,7 @@ static void Rebuild(void) {
 }
 
 void FontInit(void) {
-    g_base = LoadFontFile(BASE_FILE, &g_base_size);
+    g_base = FindFont(BASE_FILE, &g_base_size);
     if (!g_base) {
         TraceLog(LOG_WARNING, "FONT: %s not found, using the default font (latin only)", BASE_FILE);
         return;
@@ -156,20 +158,17 @@ void FontInit(void) {
 void FontShutdown(void) {
     if (g_loaded && IsWindowReady()) UnloadFont(g_font);   /* 창을 닫은 뒤면 GPU 쪽은 이미 사라짐 */
     g_loaded = false;
-    UnloadFileData(g_base);
-    UnloadFileData(g_overlay);
     g_base = g_overlay = NULL;
 }
 
 void FontSetVariant(const char *variant) {
     if (!g_base) return;
-    UnloadFileData(g_overlay);
     g_overlay = NULL;
     g_overlay_size = 0;
     if (variant && variant[0]) {
         char name[128];
         snprintf(name, sizeof name, OVERLAY_FMT, variant);
-        g_overlay = LoadFontFile(name, &g_overlay_size);
+        g_overlay = FindFont(name, &g_overlay_size);
     }
     /* 같은 글자라도 모양이 바뀌므로 지금 있는 글자를 모두 다시 그림 */
     for (size_t i = 0; i < sizeof g_have; i++) g_want[i] |= g_have[i];

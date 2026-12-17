@@ -4,10 +4,10 @@
 #include <raylib.h>
 #include <stdbool.h>
 
-/* UI 글꼴: 한중일 글자가 되는 10px 도트 글꼴 (assets/fonts, OFL).
+/* UI 글꼴: 한중일 글자가 되는 10px 도트 글꼴 (assets/fonts, OFL. 빌드할 때 실행 파일 안에 넣음).
    글자 그림은 쓰는 글자만 그때그때 만든다. 처음 보는 글자는 FontRequire로 모아 두었다가
    FontUpdate(그리기 밖, 프레임 시작)에서 한꺼번에 아틀라스를 다시 만든다.
-   글꼴 파일이 없으면 raylib 기본 글꼴(영어만)로 그린다. */
+   글꼴을 못 읽으면 raylib 기본 글꼴(영어만)로 그린다. */
 
 #define FONT_SCALE 2        /* 글꼴 한 칸을 화면 몇 픽셀로 (도트 느낌을 위해 정수) */
 
