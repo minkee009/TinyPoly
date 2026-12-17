@@ -9,7 +9,7 @@
 4 分割ビューでクリック・ドラッグしてメッシュを作り、128×128 のドット絵テクスチャ（最大 1024×1024）を手で描いて<br>
 OBJ / glTF / GLB に書き出します。
 
-![version](https://img.shields.io/badge/version-0.6.0-f8c040)
+![version](https://img.shields.io/badge/version-0.6.1-f8c040)
 ![language](https://img.shields.io/badge/C23-raylib%205.5-3ca0fa)
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8474be)
 ![license](https://img.shields.io/badge/license-MIT-50d250)
@@ -155,7 +155,13 @@ cmake --preset default
 cmake --build --preset release      # または debug
 ```
 
-実行ファイルは `build/<OS>/bin/Release/TinyPoly` にできます（`<OS>` は `Windows`、`Darwin`、`Linux`）。
+プログラムは `build/<OS>/bin/Release/` にできます（`<OS>` は `Windows`、`Darwin`、`Linux`）。Windows は `TinyPoly.exe`（コンソール窓なし。Debug ビルドはログ用にコンソールを開く）、macOS は `TinyPoly.app` バンドル、Linux は `TinyPoly`。UI フォントは中に入っているので、このファイル（またはバンドル）ひとつで動きます。
+
+### 配布用パッケージ
+```sh
+cmake --build --preset release --target package
+```
+`build/<OS>/dist/TinyPoly-<バージョン>-<OS>` ができます。Windows は `.zip`、macOS は `.dmg`、Linux は `.tar.gz`。中身はプログラムと `LICENSE.txt`、フォントのライセンス `LICENSE-font.txt`。Linux 版には `share/` の下に `.desktop` ファイルとアイコンも入ります。
 
 ### VS Code
 同梱の `.vscode` 設定で **F5** を押すとビルドとデバッグ実行ができます。**実行とデバッグ**で OS に合った構成を選んでください。

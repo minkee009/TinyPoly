@@ -9,7 +9,7 @@
 Build meshes by clicking and dragging in four views, paint 128×128 pixel textures by hand (up to 1024×1024),<br>
 and export to OBJ / glTF / GLB.
 
-![version](https://img.shields.io/badge/version-0.6.0-f8c040)
+![version](https://img.shields.io/badge/version-0.6.1-f8c040)
 ![language](https://img.shields.io/badge/C23-raylib%205.5-3ca0fa)
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8474be)
 ![license](https://img.shields.io/badge/license-MIT-50d250)
@@ -155,7 +155,13 @@ cmake --preset default
 cmake --build --preset release      # or debug
 ```
 
-The executable ends up in `build/<OS>/bin/Release/TinyPoly` (`<OS>` is `Windows`, `Darwin` or `Linux`).
+The program ends up in `build/<OS>/bin/Release/` (`<OS>` is `Windows`, `Darwin` or `Linux`): `TinyPoly.exe` on Windows (no console window; the Debug build keeps one for logs), the `TinyPoly.app` bundle on macOS, `TinyPoly` on Linux. The UI fonts are built in, so that one file (or bundle) is all it needs.
+
+### Packaging
+```sh
+cmake --build --preset release --target package
+```
+This makes `build/<OS>/dist/TinyPoly-<version>-<OS>`: a `.zip` on Windows, a `.dmg` on macOS, a `.tar.gz` on Linux. Each holds the program, `LICENSE.txt` and the font license `LICENSE-font.txt`. The Linux one also has a `.desktop` file and an icon under `share/`.
 
 ### VS Code
 The included `.vscode` settings build and debug with **F5**. Pick the configuration for your OS in **Run and Debug**.

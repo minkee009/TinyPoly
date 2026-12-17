@@ -9,7 +9,7 @@
 4분할 뷰에서 클릭·드래그로 메쉬를 만들고, 128×128 도트 텍스처(최대 1024×1024)를 직접 그려서<br>
 OBJ / glTF / GLB로 내보냅니다.
 
-![version](https://img.shields.io/badge/version-0.6.0-f8c040)
+![version](https://img.shields.io/badge/version-0.6.1-f8c040)
 ![language](https://img.shields.io/badge/C23-raylib%205.5-3ca0fa)
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8474be)
 ![license](https://img.shields.io/badge/license-MIT-50d250)
@@ -155,7 +155,13 @@ cmake --preset default
 cmake --build --preset release      # 또는 debug
 ```
 
-실행 파일은 `build/<OS>/bin/Release/TinyPoly` 에 생깁니다 (`<OS>`는 `Windows`, `Darwin`, `Linux`).
+프로그램은 `build/<OS>/bin/Release/`에 생깁니다 (`<OS>`는 `Windows`, `Darwin`, `Linux`). Windows는 `TinyPoly.exe`(콘솔 창 없음. Debug 빌드는 로그를 보도록 콘솔을 띄움), macOS는 `TinyPoly.app` 번들, Linux는 `TinyPoly`. UI 글꼴이 안에 들어 있어서 이 파일(또는 번들) 하나면 실행됩니다.
+
+### 배포용 묶음
+```sh
+cmake --build --preset release --target package
+```
+`build/<OS>/dist/TinyPoly-<버전>-<OS>`가 생깁니다. Windows는 `.zip`, macOS는 `.dmg`, Linux는 `.tar.gz`. 안에는 프로그램과 `LICENSE.txt`, 글꼴 라이선스 `LICENSE-font.txt`가 들어 있고, Linux 묶음에는 `share/` 아래에 `.desktop` 파일과 아이콘도 있습니다.
 
 ### VS Code
 `.vscode` 설정이 들어 있어서 **F5**로 빌드 + 디버그 실행이 됩니다. **실행 및 디버그**에서 OS에 맞는 항목을 고르세요.
