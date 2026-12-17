@@ -52,3 +52,16 @@ applications, and to alter it and redistribute it freely, subject to the followi
 
   3. This notice may not be removed or altered from any source distribution.
 ```
+
+## Fusion Pixel Font (10px, proportional)
+
+- Source: https://github.com/TakWolf/fusion-pixel-font
+- License: SIL Open Font License 1.1, full text in [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt)
+- Included in `assets/fonts/` in a modified form: converted and split by `tools/make_fonts.py` into one full font (simplified Chinese version) and small Japanese and traditional Chinese overlay fonts. Because "Fusion Pixel" is a Reserved Font Name, the modified files are named "TinyPoly Pixel 10".
+- Fusion Pixel Font is itself built from other OFL pixel fonts (such as Ark Pixel Font, Galmuri and Cubic 11); see its README for the full list and their authors.
+
+```
+Copyright (c) 2022, TakWolf (https://takwolf.com), with Reserved Font Name 'Fusion Pixel'.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+```
