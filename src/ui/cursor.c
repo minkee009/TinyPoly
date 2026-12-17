@@ -194,8 +194,35 @@ static bool CursorVisible(void) {
     return stray;
 }
 
+#if defined(__APPLE__)
+/* macOS: GLFW는 OS 커서를 숨기면([NSCursor hide]) 숨겼다고 기억해 두고 다시 숨기지 않는다.
+   켜진 직후 앱이 아직 앞으로 나오기 전에 숨기면 macOS가 무시해서, OS 커서가 도트 커서 위에
+   계속 그려진다 (창 밖으로 나가면 GLFW가 다시 보이게 하므로 들어올 때 풀림).
+   도트 커서가 나타날 때와 창이 포커스를 얻을 때 숨김을 풀었다 다시 걸어 맞추고,
+   그때도 아직 활성화 중일 수 있으니 조금 뒤 한 번 더 한다.
+   (GLFW는 창에 포커스가 있고 커서가 창 안일 때만 실제로 바꾼다) */
+static void SyncOsCursor(bool visible) {
+    static bool was_visible, was_focused;
+    static int again;               /* 다시 맞출 때까지 남은 프레임 */
+    bool focused = IsWindowFocused();
+    bool now = visible && (!was_visible || (focused && !was_focused));
+    if (now) again = 20;
+    else if (visible && again > 0 && --again == 0) now = true;
+    if (now) {
+        ShowCursor();
+        HideCursor();
+    }
+    was_visible = visible;
+    was_focused = focused;
+}
+#endif
+
 void CursorDraw(App *a) {
-    if (!CursorVisible()) return;
+    bool visible = CursorVisible();
+#if defined(__APPLE__)
+    SyncOsCursor(visible);
+#endif
+    if (!visible) return;
 
     int kind = CURSOR_ARROW;
     if (!a->ui_hover) {
