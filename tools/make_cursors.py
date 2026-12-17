@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCALE = 8                      # 도트 1칸 = 8px (한 줄 800px: GitHub README 폭에서 줄어들지 않고 선명하게)
 CELL = 20                      # 커서 한 칸 크기 (도트 단위, 그림 최대 16 + 그림자 1 + 여백)
 GAP = 1                        # 타일 바깥 투명 여백 (도트)
-TILE = (168, 164, 184, 255)    # 타일 색: 테두리(어두움)와 채움(밝음) 둘 다 잘 보이는 중간 회색
+TILE = (170, 177, 187, 255)    # 타일 색: 테두리(어두움)와 채움(밝음) 둘 다 잘 보이는 중간 실버 회색
 ORDER = [                      # 한 줄씩: 선택/변형, 칠하기/화면 이동
     ['ARROW', 'MOVE', 'ROTATE', 'SCALE', 'CROSS'],
     ['PEN', 'PICKER', 'BUCKET', 'HAND', 'GRAB'],

@@ -77,12 +77,13 @@ static void DrawSwatch(Rectangle r, Color c) {
 
 void PalBarDraw(App *a) {
     Rectangle r = PalBarRect(a);
-    DrawRectangleRec(r, (Color)THEME_TOOLBAR);
+    DrawRectangleRec(r, TH->toolbar);
+    DrawRectangle((int)r.x, (int)r.y, (int)r.width, 2, TH->bar_line);   /* 위 그림판과 나누는 선 (2px) */
 
     /* 지금 색 두 개 (뒤가 color2) */
     Rectangle c1 = { r.x + 8, r.y + 8, 36, 36 }, c2 = { r.x + 30, r.y + 22, 36, 36 };
     DrawSwatch(c2, a->color2);
-    DrawRectangleLinesEx(c2, 2, (Color)THEME_DARK);
+    DrawRectangleLinesEx(c2, 2, TH->dark);
     DrawSwatch(c1, a->color);
     DrawRectangleLinesEx(c1, 2, WHITE);
 
@@ -91,13 +92,13 @@ void PalBarDraw(App *a) {
     for (int s = 0; s < slots; s++) {
         Rectangle cell = PalCell(a, s);
         if (s == slots - 1) {
-            DrawRectangleLinesEx(cell, 1, (Color)THEME_LINE_HI);
-            FontDraw("+", (Vector2){ cell.x + (int)((cell.width - FontTextWidth("+", 1)) / 2), cell.y + (int)((cell.height - FontLineHeight()) / 2) }, WHITE);
+            DrawRectangleLinesEx(cell, 1, TH->line_mid);
+            FontDraw("+", (Vector2){ cell.x + (int)((cell.width - FontTextWidth("+", 1)) / 2), cell.y + (int)((cell.height - FontLineHeight()) / 2) }, TH->text);
             continue;
         }
         Color c = s == 0 ? BLANK : a->scene.palette[s - 1];
         DrawSwatch(cell, c);
-        if (s - 1 == a->pal_sel && s > 0) DrawRectangleLinesEx(cell, 2, WHITE);
+        if (s - 1 == a->pal_sel && s > 0) DrawRectangleLinesEx(cell, 2, TH->text);
     }
     EndScissorMode();
 

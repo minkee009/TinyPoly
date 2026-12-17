@@ -1,7 +1,8 @@
 #include "ui/ui_icons.h"
+#include "ui/theme.h"
 #include <string.h>
 
-/* ---- 도트 아이콘: X는 글자색, A는 강조색(노랑), 나머지는 투명 ---- */
+/* ---- 도트 아이콘: X는 글자색, A는 강조색(주황), 나머지는 투명 ---- */
 
 static const char *ICON_ART[UI_ICON_END - UI_ICON_FOLDER][10] = {
     [UI_ICON_FOLDER - UI_ICON_FOLDER] = {
@@ -445,6 +446,30 @@ static const char *ICON_ART[UI_ICON_END - UI_ICON_FOLDER][10] = {
         "..X.X.X..",
         "..XXXXX..",
     },
+    /* 해 (밝은 테마) */
+    [UI_ICON_SUN - UI_ICON_FOLDER] = {
+        "....X....",
+        ".X.....X.",
+        "...AAA...",
+        "..AAAAA..",
+        "X.AAAAA.X",
+        "..AAAAA..",
+        "...AAA...",
+        ".X.....X.",
+        "....X....",
+    },
+    /* 초승달 (어두운 테마) */
+    [UI_ICON_MOON - UI_ICON_FOLDER] = {
+        "..XXXX...",
+        ".XXX.....",
+        "XXX......",
+        "XX.......",
+        "XX.......",
+        "XX.......",
+        "XXX....X.",
+        ".XXXXXXX.",
+        "..XXXXX..",
+    },
     /* 화면에 맞춤: 네 모서리 */
     [UI_ICON_FIT - UI_ICON_FOLDER] = {
         "XXX...XXX",
@@ -462,7 +487,7 @@ static const char *ICON_ART[UI_ICON_END - UI_ICON_FOLDER][10] = {
 void UIDrawPixelIcon(int id, mu_Rect rect, Color c) {
     const char *const *rows = ICON_ART[id - UI_ICON_FOLDER];
     const int s = UI_FONT_SCALE;
-    const Color accent = { 255, 200, 60, c.a };   /* 흐린 버튼이면 강조색도 같이 흐리게 */
+    const Color accent = { TH->accent.r, TH->accent.g, TH->accent.b, c.a };   /* 흐린 버튼이면 강조색도 같이 흐리게 */
     int w = 0, h = 0;
     while (h < 10 && rows[h]) {
         int len = (int)strlen(rows[h]);

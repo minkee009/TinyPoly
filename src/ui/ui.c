@@ -53,23 +53,83 @@ static void FillRound(Rectangle r, Color c, int rad) {
     for (int i = 0; i < n; i++) DrawRectangle(b[i][0], b[i][1], b[i][2], b[i][3], c);
 }
 
+/* 버튼 상태: 그릴 때 테두리와 아래 띠 색을 고르는 데 씀 */
+static bool g_sel_frame;     /* 켜진 버튼을 그리는 중 */
+static bool g_disabled;      /* UIPushDisabled ~ UIPopDisabled 사이 */
+
+/* 위아래 두 칸 띠로 채운 도트 둥근 사각형 (위 절반 top, 아래 절반 bot) */
+static void MuBandRect(mu_Context *ctx, mu_Rect r, mu_Color top, mu_Color bot, int rad, bool square_bottom) {
+    MuRoundRect(ctx, r, bot, rad, square_bottom);
+    MuRoundRect(ctx, mu_rect(r.x, r.y, r.w, r.h / 2), top, rad, true);
+}
+
 /* microui의 기본 테두리/배경 대신. 테두리는 한 칸 두께의 도트 원호 (바깥 rad 2, 안쪽 rad 1).
-   창 제목줄은 아래쪽 모서리를 깎지 않음 (창 몸통과 이어지도록) */
+   버튼과 창 제목줄은 위가 밝은 두 칸 띠. 창 제목줄은 테두리 안쪽에 그리고 아래쪽 모서리를 깎지 않음 (창 몸통과 이어지도록) */
 static void DrawFrame(mu_Context *ctx, mu_Rect rect, int colorid) {
-    bool title = colorid == MU_COLOR_TITLEBG;
-    bool bordered = !title && colorid != MU_COLOR_SCROLLBASE && colorid != MU_COLOR_SCROLLTHUMB;
-    mu_Color border = ctx->style->colors[MU_COLOR_BORDER];
-    if (bordered && border.a) {
-        mu_Rect o = mu_rect(rect.x - 1, rect.y - 1, rect.w + 2, rect.h + 2);
-        MuRoundRect(ctx, o, border, 2, false);
-        MuRoundRect(ctx, mu_rect(o.x + PX, o.y + PX, o.w - PX * 2, o.h - PX * 2), ctx->style->colors[colorid], 1, false);
+    mu_Color fill = ctx->style->colors[colorid];
+    mu_Rect o = mu_rect(rect.x - 1, rect.y - 1, rect.w + 2, rect.h + 2);
+    mu_Rect in = mu_rect(o.x + PX, o.y + PX, o.w - PX * 2, o.h - PX * 2);
+    switch (colorid) {
+    case MU_COLOR_TITLEBG:
+        /* 창 테두리(WINDOWBG가 먼저 그림) 안쪽에 맞춤: 테두리를 덮지 않아야 모서리 계단이 어긋나지 않음 */
+        MuBandRect(ctx, mu_rect(in.x, in.y, in.w, rect.y + rect.h - in.y), MUC(TH->title_top), MUC(TH->title_bot), 1, true);
+        return;
+    case MU_COLOR_SCROLLBASE:
+    case MU_COLOR_SCROLLTHUMB:
+        MuRoundRect(ctx, rect, fill, 2, false);
+        return;
+    case MU_COLOR_BUTTON:
+    case MU_COLOR_BUTTONHOVER:
+    case MU_COLOR_BUTTONFOCUS: {
+        int k = g_disabled ? 0 : colorid - MU_COLOR_BUTTON;   /* 0 평소, 1 올림, 2 누름 */
+        const Color lo[2][3] = {
+            { TH->button_lo, TH->button_hov_lo, TH->button_prs_lo },
+            { TH->sel_lo, TH->sel_hov_lo, TH->sel_prs_lo },
+        };
+        mu_Color edge = g_sel_frame ? MUC(TH->sel_edge) : k == 1 ? MUC(TH->hover_edge) : MUC(TH->button_edge);
+        MuRoundRect(ctx, o, edge, 2, false);
+        MuBandRect(ctx, in, g_disabled ? ctx->style->colors[MU_COLOR_BUTTON] : fill, MUC(lo[g_sel_frame][k]), 1, false);
         return;
     }
-    MuRoundRect(ctx, rect, ctx->style->colors[colorid], 2, title);
+    case MU_COLOR_BASE:
+    case MU_COLOR_BASEHOVER:
+    case MU_COLOR_BASEFOCUS:
+        MuRoundRect(ctx, o, colorid == MU_COLOR_BASEFOCUS ? MUC(TH->hover_edge) : MUC(TH->field_edge), 2, false);
+        MuRoundRect(ctx, in, fill, 1, false);
+        return;
+    default: {
+        mu_Color border = ctx->style->colors[MU_COLOR_BORDER];
+        if (!fill.a) return;   /* 패널처럼 배경이 없는 틀은 그리지 않음 */
+        if (!border.a) { MuRoundRect(ctx, rect, fill, 2, false); return; }
+        MuRoundRect(ctx, o, border, 2, false);
+        MuRoundRect(ctx, in, fill, 1, false);
+        return;
+    }
+    }
 }
 
 void UIFillRound(Rectangle r, Color c) {
     FillRound(r, c, 2);
+}
+
+void UIDrawBar(Rectangle r) {
+    int x = (int)r.x, y = (int)r.y, w = (int)r.width, h = (int)r.height;
+    DrawRectangle(x, y, w, h, TH->bar_bot);
+    DrawRectangle(x, y, w, (h - 2) / 2, TH->bar_top);
+    DrawRectangle(x, y + h - 2, w, 2, TH->bar_line);
+}
+
+/* raylib로 바로 그리는 버튼 틀: microui 버튼과 같은 모양 */
+static void DrawButtonRect(Rectangle r, bool active, bool hover) {
+    Color edge = active ? TH->sel_edge : hover ? TH->hover_edge : TH->button_edge;
+    Color top = active ? (hover ? TH->sel_hov : TH->sel) : TH->button;
+    Color bot = active ? (hover ? TH->sel_hov_lo : TH->sel_lo)
+                       : hover ? TH->button_hov_lo : TH->button_lo;
+    Rectangle in = { r.x + PX, r.y + PX, r.width - PX * 2, r.height - PX * 2 };
+    FillRound(r, edge, 2);
+    FillRound(in, bot, 1);
+    int b[8][4], n = RoundBands((int)in.x, (int)in.y, (int)in.width, (int)in.height / 2, 1, true, b);
+    for (int i = 0; i < n; i++) DrawRectangle(b[i][0], b[i][1], b[i][2], b[i][3], top);
 }
 
 void UIChecker(Rectangle r, int block) {
@@ -125,10 +185,25 @@ void UIInit(mu_Context *ctx) {
     ctx->style->size.y = 16;
     ctx->style->padding = 4;
     ctx->style->spacing = 3;
-    ctx->style->colors[MU_COLOR_WINDOWBG] = (mu_Color)THEME_PANEL;
-    ctx->style->colors[MU_COLOR_BUTTON]   = (mu_Color)THEME_BUTTON;
-    ctx->style->colors[MU_COLOR_BUTTONHOVER] = (mu_Color)THEME_BUTTON_HOV;
-    ctx->style->colors[MU_COLOR_BUTTONFOCUS] = (mu_Color)THEME_BUTTON_PRS;
+    UIApplyTheme(ctx);
+}
+
+void UIApplyTheme(mu_Context *ctx) {
+    mu_Color *c = ctx->style->colors;
+    c[MU_COLOR_TEXT]        = MUC(TH->text);
+    c[MU_COLOR_BORDER]      = MUC(TH->window_edge);
+    c[MU_COLOR_WINDOWBG]    = MUC(TH->panel);
+    c[MU_COLOR_TITLEBG]     = MUC(TH->title_bot);
+    c[MU_COLOR_TITLETEXT]   = MUC(TH->title_text);
+    c[MU_COLOR_PANELBG]     = MUC(TH->field);
+    c[MU_COLOR_BUTTON]      = MUC(TH->button);
+    c[MU_COLOR_BUTTONHOVER] = MUC(TH->button_hov);
+    c[MU_COLOR_BUTTONFOCUS] = MUC(TH->button_prs);
+    c[MU_COLOR_BASE]        = MUC(TH->field);
+    c[MU_COLOR_BASEHOVER]   = MUC(TH->field);
+    c[MU_COLOR_BASEFOCUS]   = MUC(TH->field);
+    c[MU_COLOR_SCROLLBASE]  = MUC(TH->scroll);
+    c[MU_COLOR_SCROLLTHUMB] = MUC(TH->scroll_thumb);
 }
 
 void UIShutdown(void) {
@@ -193,9 +268,9 @@ static void DrawIcon(int id, mu_Rect rect, mu_Color mc) {
 
     /* DrawTriangle은 화면 기준 반시계 방향으로 꼭짓점을 넘겨야 그려짐 */
     switch (id) {
-    case MU_ICON_CLOSE:   /* 창 제목줄의 X: 도트 아이콘, 올려두면 노란 강조색 */
+    case MU_ICON_CLOSE:   /* 창 제목줄의 X: 도트 아이콘, 올려두면 밝은 주황 */
         if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ rect.x, rect.y, rect.w, rect.h }))
-            c = (Color)THEME_CLOSE_HOV;
+            c = TH->close_hov;
         UIDrawPixelIcon(UI_ICON_CLOSE, rect, c);
         break;
     case MU_ICON_CHECK:
@@ -561,26 +636,44 @@ void UIPushDisabled(mu_Context *ctx) {
     for (int i = 0; i < 3; i++) g_saved[1 + i] = c[MU_COLOR_BUTTON + i];
     c[MU_COLOR_TEXT].a = 80;
     c[MU_COLOR_BUTTONHOVER] = c[MU_COLOR_BUTTONFOCUS] = c[MU_COLOR_BUTTON];
+    g_disabled = true;
 }
 
 void UIPopDisabled(mu_Context *ctx) {
     mu_Color *c = ctx->style->colors;
     c[MU_COLOR_TEXT] = g_saved[0];
     for (int i = 0; i < 3; i++) c[MU_COLOR_BUTTON + i] = g_saved[1 + i];
+    g_disabled = false;
+}
+
+/* 켜진 버튼: 파란 띠에 흰 글자로 그리도록 스타일을 잠시 바꿈 */
+static mu_Color g_sel_saved[4];
+
+static void PushSel(mu_Context *ctx) {
+    mu_Color *c = ctx->style->colors;
+    for (int i = 0; i < 3; i++) g_sel_saved[i] = c[MU_COLOR_BUTTON + i];
+    g_sel_saved[3] = c[MU_COLOR_TEXT];
+    c[MU_COLOR_BUTTON]      = MUC(TH->sel);
+    c[MU_COLOR_BUTTONHOVER] = MUC(TH->sel_hov);
+    c[MU_COLOR_BUTTONFOCUS] = MUC(TH->sel_prs);
+    mu_Color t = MUC(TH->sel_text);
+    t.a = c[MU_COLOR_TEXT].a;   /* 흐린 버튼이면 같이 흐리게 */
+    c[MU_COLOR_TEXT] = t;
+    g_sel_frame = true;
+}
+
+static void PopSel(mu_Context *ctx) {
+    mu_Color *c = ctx->style->colors;
+    for (int i = 0; i < 3; i++) c[MU_COLOR_BUTTON + i] = g_sel_saved[i];
+    c[MU_COLOR_TEXT] = g_sel_saved[3];
+    g_sel_frame = false;
 }
 
 bool UIIconButton(mu_Context *ctx, int icon, const char *tip, bool active) {
-    /* 켜진 상태는 버튼 색을 강조색 쪽으로 바꿔서 그림 */
-    mu_Color saved[3];
-    if (active) {
-        for (int i = 0; i < 3; i++) saved[i] = ctx->style->colors[MU_COLOR_BUTTON + i];
-        ctx->style->colors[MU_COLOR_BUTTON]      = (mu_Color)THEME_SEL;
-        ctx->style->colors[MU_COLOR_BUTTONHOVER] = (mu_Color)THEME_SEL_HOV;
-        ctx->style->colors[MU_COLOR_BUTTONFOCUS] = (mu_Color)THEME_SEL_PRS;
-    }
+    /* 켜진 상태는 파란 띠로 그림 */
+    if (active) PushSel(ctx);
     bool clicked = mu_button_ex(ctx, NULL, icon, MU_OPT_ALIGNCENTER) != 0;
-    if (active)
-        for (int i = 0; i < 3; i++) ctx->style->colors[MU_COLOR_BUTTON + i] = saved[i];
+    if (active) PopSel(ctx);
 
     TrackTip(ctx, ctx->last_id, tip);
     return clicked;
@@ -591,7 +684,9 @@ bool UISwatchButton(mu_Context *ctx, Color c, const char *tip, bool active) {
     mu_Rect r = mu_layout_next(ctx);
     mu_update_control(ctx, id, r, 0);
     bool clicked = ctx->mouse_pressed == MU_MOUSE_LEFT && ctx->focus == id;
-    ctx->draw_frame(ctx, r, active ? MU_COLOR_BUTTONFOCUS : ctx->hover == id ? MU_COLOR_BUTTONHOVER : MU_COLOR_BUTTON);
+    if (active) PushSel(ctx);
+    ctx->draw_frame(ctx, r, ctx->hover == id ? MU_COLOR_BUTTONHOVER : MU_COLOR_BUTTON);
+    if (active) PopSel(ctx);
     UISwatch(ctx, mu_rect(r.x + 7, r.y + 4, r.w - 14, r.h - 8), c);
     TrackTip(ctx, id, tip);
     return clicked;
@@ -599,16 +694,9 @@ bool UISwatchButton(mu_Context *ctx, Color c, const char *tip, bool active) {
 
 /* 글자 버튼인데 켜진 상태를 강조색으로 보여줌 (형식/출력 고르기 등) */
 bool UIToggleButton(mu_Context *ctx, const char *label, bool active) {
-    mu_Color saved[3];
-    if (active) {
-        for (int i = 0; i < 3; i++) saved[i] = ctx->style->colors[MU_COLOR_BUTTON + i];
-        ctx->style->colors[MU_COLOR_BUTTON]      = (mu_Color)THEME_SEL;
-        ctx->style->colors[MU_COLOR_BUTTONHOVER] = (mu_Color)THEME_SEL_HOV;
-        ctx->style->colors[MU_COLOR_BUTTONFOCUS] = (mu_Color)THEME_SEL_PRS;
-    }
+    if (active) PushSel(ctx);
     bool clicked = mu_button_ex(ctx, label, 0, MU_OPT_ALIGNCENTER) != 0;
-    if (active)
-        for (int i = 0; i < 3; i++) ctx->style->colors[MU_COLOR_BUTTON + i] = saved[i];
+    if (active) PopSel(ctx);
     return clicked;
 }
 
@@ -627,9 +715,9 @@ void UITooltipDraw(void) {
     /* 화면 밖으로 나가지 않게 */
     if (x + w > GetScreenWidth()) x = GetScreenWidth() - w - 2;
     if (y + h > GetScreenHeight()) y = m.y - h - 6;
-    FillRound((Rectangle){ x - PX, y - PX, w + PX * 2, h + PX * 2 }, (Color)THEME_TIP_BORDER, 2);
-    FillRound((Rectangle){ x, y, w, h }, (Color)THEME_DARK, 1);
-    FontDraw(g_tip, (Vector2){ x + 6, y + 4 }, (Color)THEME_TIP_TEXT);
+    FillRound((Rectangle){ x - PX, y - PX, w + PX * 2, h + PX * 2 }, TH->tip_border, 2);
+    FillRound((Rectangle){ x, y, w, h }, TH->tip_bg, 1);
+    FontDraw(g_tip, (Vector2){ x + 6, y + 4 }, TH->tip_text);
 }
 
 /* ---- raylib로 직접 그리는 버튼 (텍스처 모드 도구줄 등) ---- */
@@ -637,9 +725,9 @@ void UITooltipDraw(void) {
 bool UIIconButtonRect(Rectangle r, int icon, const char *tip, bool active, bool blocked) {
     Vector2 m = GetMousePosition();
     bool hover = !blocked && CheckCollisionPointRec(m, r);
-    Color bg = active ? (Color)THEME_SEL : hover ? (Color)THEME_BUTTON_HOV : (Color)THEME_BUTTON_FLAT;
-    UIFillRound(r, bg);
-    UIDrawPixelIcon(icon, (mu_Rect){ (int)r.x, (int)r.y, (int)r.width, (int)r.height }, (Color){ 230, 230, 230, 255 });
+    DrawButtonRect(r, active, hover);
+    UIDrawPixelIcon(icon, (mu_Rect){ (int)r.x, (int)r.y, (int)r.width, (int)r.height },
+                    active ? TH->sel_text : TH->text);
     if (tip && hover) {
         /* microui id와 겹치지 않게 위치로 만든 id */
         mu_Id id = 0x80000000u ^ ((mu_Id)r.x << 12) ^ (mu_Id)r.y;
@@ -656,10 +744,10 @@ bool UIIconButtonRect(Rectangle r, int icon, const char *tip, bool active, bool 
 bool UIButtonRect(Rectangle r, const char *label, bool active, bool blocked) {
     Vector2 m = GetMousePosition();
     bool hover = !blocked && CheckCollisionPointRec(m, r);
-    Color bg = active ? (Color)THEME_SEL : hover ? (Color)THEME_BUTTON_HOV : (Color)THEME_BUTTON_FLAT;
-    UIFillRound(r, bg);
+    DrawButtonRect(r, active, hover);
     Vector2 ts = FontMeasure(label);
-    FontDraw(label, (Vector2){ r.x + (int)((r.width - ts.x) / 2), r.y + (int)((r.height - ts.y) / 2) }, WHITE);
+    FontDraw(label, (Vector2){ r.x + (int)((r.width - ts.x) / 2), r.y + (int)((r.height - ts.y) / 2) },
+             active ? TH->sel_text : TH->text);
     return hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 }
 
@@ -680,7 +768,7 @@ static bool DragArea(mu_Context *ctx, const char *name, mu_Rect r, float *u, flo
 }
 
 static void Marker(mu_Context *ctx, int x, int y) {
-    mu_draw_box(ctx, mu_rect(x - 3, y - 3, 7, 7), (mu_Color)THEME_DARK);
+    mu_draw_box(ctx, mu_rect(x - 3, y - 3, 7, 7), MUC(TH->dark));
     mu_draw_box(ctx, mu_rect(x - 2, y - 2, 5, 5), mu_color(255, 255, 255, 255));
 }
 

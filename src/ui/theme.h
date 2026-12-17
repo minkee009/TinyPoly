@@ -1,41 +1,50 @@
 #ifndef TINYPOLY_UI_THEME_H
 #define TINYPOLY_UI_THEME_H
 
-/* UI 색을 한곳에 모아 둠. 배경과 버튼은 보랏빛이 살짝 도는 어두운 회색,
-   켜진 버튼은 노란 강조색 계열. 노란 강조색은 아이콘 점, 창 닫기 X(올림),
-   툴팁·알림 테두리에 씀 */
+/* UI 색을 한곳에 모아 둠. 휴대용 게임기 메뉴 같은 실버 계열로 라이트와 다크 두 벌.
+   버튼·바·창 제목줄은 위아래 두 칸 띠(위가 밝음)로 칠해서 도트식 광택을 냄.
+   켜진 버튼은 파란 띠, 아이콘의 강조 점은 주황. 색은 theme.c에 있고 TH로 읽는다 */
 
 #include <raylib.h>
 
-#define THEME_RGB(r, g, b) { r, g, b, 255 }
+typedef enum { THEME_LIGHT, THEME_DARK, THEME_COUNT } ThemeKind;
 
-/* 배경 */
-#define THEME_CLEAR       THEME_RGB(12, 11, 18)     /* 창 뒤 빈 화면 */
-#define THEME_PANEL       THEME_RGB(34, 32, 44)     /* 창 몸통, 상단 바 */
-#define THEME_TOOLBAR     THEME_RGB(30, 28, 40)     /* 텍스처 도구줄, 팔레트 줄 */
-#define THEME_CANVAS      THEME_RGB(22, 20, 30)     /* 텍스처 그리는 곳 뒤 */
-#define THEME_DARK        THEME_RGB(20, 18, 28)     /* 툴팁·알림 속, 색 선택 표시 테두리 */
+typedef struct {
+    /* 배경 */
+    Color clear;        /* 창 뒤 빈 화면 */
+    Color panel;        /* 창 몸통 */
+    Color toolbar;      /* 텍스처 도구줄, 팔레트 줄 */
+    Color canvas;       /* 텍스처 그리는 곳 뒤 */
+    Color dark;         /* 색 선택 표시 테두리 등 진한 선 */
+    /* 띠 두 칸 (위 / 아래): 상단 바, 창 제목줄 */
+    Color bar_top, bar_bot, bar_line;
+    Color title_top, title_bot;
+    /* 버튼 (평소 / 올림 / 누름): 위 띠와 아래 띠(_lo), 테두리 */
+    Color button, button_lo, button_hov, button_hov_lo, button_prs, button_prs_lo;
+    Color button_edge, hover_edge;
+    /* 켜진 버튼: 파란 띠 */
+    Color sel, sel_lo, sel_hov, sel_hov_lo, sel_prs, sel_prs_lo, sel_edge, sel_text;
+    /* 입력칸, 스크롤바 */
+    Color field, field_edge, scroll, scroll_thumb;
+    /* 선 */
+    Color window_edge;  /* 창 테두리 */
+    Color line;         /* 뷰 테두리 */
+    Color line_hi;      /* 올려 둔 뷰 테두리 */
+    Color line_mid;     /* 텍스처 테두리, 팔레트 + 칸 */
+    /* 글자 */
+    Color text, text_dim, title_text;
+    /* 강조색, 툴팁·알림, 뷰 이름 딱지 */
+    Color accent;       /* 주황 강조색 (아이콘 점) */
+    Color close_hov;    /* 창 닫기 X에 올렸을 때 */
+    Color tip_border, tip_bg, tip_text;
+    Color chip, chip_text;
+    Color view_bg;      /* 뷰 배경 (장면 배경색이 기본값일 때) */
+} Theme;
 
-/* 버튼 (평소 / 올림 / 누름) */
-#define THEME_BUTTON      THEME_RGB(60, 58, 78)
-#define THEME_BUTTON_HOV  THEME_RGB(84, 80, 108)
-#define THEME_BUTTON_PRS  THEME_RGB(110, 104, 140)
-#define THEME_BUTTON_FLAT THEME_RGB(52, 50, 68)     /* raylib로 직접 그리는 버튼의 평소 색 */
-
-/* 켜진 버튼 (평소 / 올림 / 누름): 노란 강조색 계열. 텍스처 도구줄은 평소 색만 씀 */
-#define THEME_SEL         THEME_RGB(120, 104, 60)
-#define THEME_SEL_HOV     THEME_RGB(146, 126, 70)
-#define THEME_SEL_PRS     THEME_RGB(170, 146, 80)
-#define THEME_CLOSE_HOV   THEME_RGB(255, 200, 60)   /* 창 닫기 X에 올렸을 때: 노란 강조색과 같음 */
-
-/* 선 */
-#define THEME_LINE        THEME_RGB(50, 48, 66)     /* 뷰 테두리 */
-#define THEME_LINE_HI     THEME_RGB(120, 116, 150)  /* 올려 둔 뷰 테두리, 팔레트 + 칸 */
-#define THEME_LINE_MID    THEME_RGB(90, 86, 110)    /* 텍스처 테두리 */
-
-/* 강조색, 툴팁·알림 */
-#define THEME_ACCENT      THEME_RGB(255, 200, 60)    /* 노란 강조색 (아이콘 점 등) */
-#define THEME_TIP_BORDER  THEME_RGB(255, 200, 60)   /* 툴팁·알림 테두리: 노란 강조색과 같음 */
-#define THEME_TIP_TEXT    THEME_RGB(240, 236, 228)
+extern const Theme *TH;            /* 지금 테마 */
+void ThemeSet(ThemeKind k);
+ThemeKind ThemeKindNow(void);
+const char *ThemeCode(ThemeKind k);         /* 설정 파일에 쓰는 이름: "light", "dark" */
+ThemeKind ThemeFromCode(const char *code);  /* 모르는 이름이면 THEME_LIGHT */
 
 #endif

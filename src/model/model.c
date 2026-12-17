@@ -180,7 +180,7 @@ static void OpenContextMenu(App *a, const Viewport *vp, Vector2 m) {
             a->add_up = up;
         } else {
             float upp = ViewUnitsPerPixel(a, vp);
-            Vector2 c = { vp->rect.x + vp->rect.width / 2, vp->rect.y + vp->rect.height / 2 };
+            Vector2 c = { vp->draw.x + vp->draw.width / 2, vp->draw.y + vp->draw.height / 2 };   /* 카메라 중심 */
             Vector3 p = Vector3Add(vp->center, Vector3Add(Vector3Scale(r, (m.x - c.x) * upp), Vector3Scale(u, -(m.y - c.y) * upp)));
             p = Vector3Subtract(p, Vector3Scale(n, Vector3DotProduct(p, n)));   /* 깊이는 0 */
             a->add_at = p;

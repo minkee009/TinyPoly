@@ -9,7 +9,7 @@
 在四分割視圖中點擊、拖曳來製作網格，親手繪製 128×128 的像素貼圖（最大 1024×1024），<br>
 再匯出為 OBJ / glTF / GLB。
 
-![version](https://img.shields.io/badge/version-0.5.6-f8c040)
+![version](https://img.shields.io/badge/version-0.6.0-f8c040)
 ![language](https://img.shields.io/badge/C23-raylib%205.5-3ca0fa)
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8474be)
 ![license](https://img.shields.io/badge/license-MIT-50d250)
@@ -77,6 +77,7 @@
 - 儲存、錯誤等通知會在左下角短暫出現後淡出
 - 文字輸入框 — 閃爍的插入點，`←` `→` `Home` `End` 移動（按住 `Shift` 選取），拖曳選取，雙擊選取單字、三擊全選，`Ctrl+A/C/X/V`
 - **語言** — English、한국어、日本語、简体中文、繁體中文。在頂列最右側的 ⚙ 按鈕中選擇，會被儲存，下次啟動沿用。中文、日文、韓文檔名也能正確顯示
+- **主題** — 淺色和深色。在同一個 ⚙ 視窗中用 ☀ / ☾ 按鈕選擇，和語言一樣會被儲存
 
 ### 像素游標
 ![游標](cursors.png)

@@ -8,6 +8,7 @@
 /* 글로 저장하는 칸: key와 Settings 안의 위치, 크기 */
 static const struct { const char *key; size_t offset, size; } KEYS[] = {
     { "language", offsetof(Settings, lang), sizeof(((Settings *)0)->lang) },
+    { "theme", offsetof(Settings, theme), sizeof(((Settings *)0)->theme) },
 };
 #define NKEYS (sizeof KEYS / sizeof KEYS[0])
 

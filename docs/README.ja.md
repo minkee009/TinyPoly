@@ -9,7 +9,7 @@
 4 分割ビューでクリック・ドラッグしてメッシュを作り、128×128 のドット絵テクスチャ（最大 1024×1024）を手で描いて<br>
 OBJ / glTF / GLB に書き出します。
 
-![version](https://img.shields.io/badge/version-0.5.6-f8c040)
+![version](https://img.shields.io/badge/version-0.6.0-f8c040)
 ![language](https://img.shields.io/badge/C23-raylib%205.5-3ca0fa)
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8474be)
 ![license](https://img.shields.io/badge/license-MIT-50d250)
@@ -77,6 +77,7 @@ File → **export...** を押すと書き出しウィンドウが開きます。
 - 保存・エラーなどの通知は左下に少し表示されて消える
 - テキスト入力欄 — 点滅するキャレット、`←` `→` `Home` `End` で移動（`Shift` で選択）、ドラッグで選択、ダブルクリックで単語・トリプルクリックで全選択、`Ctrl+A/C/X/V`
 - **言語** — English、한국어、日本語、简体中文、繁體中文。上部バー右端の ⚙ ボタンで選ぶと保存され、次回もその言語で起動。日本語・韓国語・中国語のファイル名も正しく表示
+- **テーマ** — ライトとダーク。同じ ⚙ ウィンドウの ☀ / ☾ ボタンで選び、言語と同じく保存
 
 ### ドット絵カーソル
 ![カーソル](cursors.png)

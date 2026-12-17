@@ -9,7 +9,7 @@
 4분할 뷰에서 클릭·드래그로 메쉬를 만들고, 128×128 도트 텍스처(최대 1024×1024)를 직접 그려서<br>
 OBJ / glTF / GLB로 내보냅니다.
 
-![version](https://img.shields.io/badge/version-0.5.6-f8c040)
+![version](https://img.shields.io/badge/version-0.6.0-f8c040)
 ![language](https://img.shields.io/badge/C23-raylib%205.5-3ca0fa)
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8474be)
 ![license](https://img.shields.io/badge/license-MIT-50d250)
@@ -77,6 +77,7 @@ File → **export...** 를 누르면 내보내기 창이 뜹니다. 3D 형식과
 - 저장·오류 같은 알림은 왼쪽 아래에 잠깐 떴다 사라짐
 - 글자 입력칸 — 깜빡이는 caret, `←` `→` `Home` `End`로 이동(`Shift`면 선택), 드래그로 선택, 더블클릭은 단어·세 번 클릭은 전체 선택, `Ctrl+A/C/X/V`
 - **언어**: English, 한국어, 日本語, 简体中文, 繁體中文. 상단 바 오른쪽 끝 ⚙ 버튼에서 고르면 저장돼서 다음에도 그대로 켜짐. 한글·일본어·중국어 파일 이름도 제대로 보임
+- **테마**: 밝은 테마와 어두운 테마. 같은 ⚙ 창의 ☀ / ☾ 버튼으로 고르고, 언어처럼 저장됨
 
 ### 도트 커서
 ![커서](cursors.png)

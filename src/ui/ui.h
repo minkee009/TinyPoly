@@ -6,6 +6,9 @@
 #include <stdbool.h>
 #include "ui/i18n.h"
 
+/* raylib Color를 microui 색으로 (theme.h의 TH->... 를 microui에 넘길 때) */
+#define MUC(c) ((mu_Color){ (c).r, (c).g, (c).b, (c).a })
+
 #define UI_FONT_SCALE 2   /* 도트 한 칸의 화면 픽셀 (아이콘, 둥근 모서리, 글꼴 FONT_SCALE과 같음) */
 
 /* 도트 아이콘. microui 기본 아이콘 번호 다음부터 */
@@ -21,7 +24,7 @@ enum {
     UI_ICON_UV, UI_ICON_PEN, UI_ICON_PICK, UI_ICON_FILL, UI_ICON_LINE, UI_ICON_RECT, UI_ICON_RECT_FILL,
     UI_ICON_CIRCLE, UI_ICON_CIRCLE_FILL, UI_ICON_SELECT, UI_ICON_GRID, UI_ICON_ZOOM_OUT, UI_ICON_ZOOM_IN, UI_ICON_FIT,
     /* 설정, 파일 창 */
-    UI_ICON_GEAR, UI_ICON_GLOBE, UI_ICON_UP, UI_ICON_HOME,
+    UI_ICON_GEAR, UI_ICON_GLOBE, UI_ICON_UP, UI_ICON_HOME, UI_ICON_SUN, UI_ICON_MOON,
     UI_ICON_END,
     /* 아이콘 명령으로 그리는 그림 (색 선택 창) */
     UI_GFX_SV = UI_ICON_END, UI_GFX_HUE, UI_GFX_ALPHA, UI_GFX_SWATCH,
@@ -31,6 +34,8 @@ enum {
 enum { UI_KEY_LEFT = 1 << 5, UI_KEY_RIGHT = 1 << 6, UI_KEY_HOME = 1 << 7, UI_KEY_END = 1 << 8, UI_KEY_DELETE = 1 << 9 };
 
 void UIInit(mu_Context *ctx);      /* 창을 연 뒤. 글꼴도 읽음 */
+/* 지금 테마(theme.h)의 색을 microui 스타일에 넣음. 테마를 바꾼 뒤 부를 것 */
+void UIApplyTheme(mu_Context *ctx);
 void UIShutdown(void);
 /* UI 언어를 바꾸고 그 언어의 글자 모양과 글자를 준비 (그리는 중에는 부르지 말 것) */
 void UISetLanguage(Lang l);
@@ -56,6 +61,8 @@ void UITooltipDraw(void);
 
 /* 모서리를 도트 계단으로 깎은 사각형 (raylib로 바로 그림) */
 void UIFillRound(Rectangle r, Color c);
+/* 상단 바·도구줄 바탕: 위아래 두 칸 띠와 아래 선 */
+void UIDrawBar(Rectangle r);
 /* 투명 부분을 보여주는 체크무늬 (block: 칸 크기, 픽셀) */
 void UIChecker(Rectangle r, int block);
 /* 제목줄 오른쪽에 X가 있는 창 (MU_OPT_NOCLOSE 없이). X를 누르면 다음 프레임에 false + *closed = true.

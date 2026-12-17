@@ -523,11 +523,12 @@ void SceneInit(Scene *s) {
     s->active = -1;
     s->bg = DEFAULT_SCENE_BG;
     SceneResetPalette(s);
-    /* 8픽셀 체크무늬: UV 위치가 잘 보이도록 */
+    /* 8픽셀 체크무늬: UV 위치가 잘 보이도록. 흰색과 푸른빛 회색 (UI의 실버 톤) */
+    static const Color check[2] = { { 255, 255, 255, 255 }, { 191, 198, 207, 255 } };
     s->tex = TexBufNew(128, 128);
     for (int y = 0; y < 128; y++)
         for (int x = 0; x < 128; x++)
-            s->tex->px[y * 128 + x] = DEFAULT_PALETTE[((x / 8 + y / 8) & 1) ? 6 : 7];
+            s->tex->px[y * 128 + x] = check[(x / 8 + y / 8) & 1];
 }
 
 float SceneUVScale(const Scene *s) {

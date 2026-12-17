@@ -1,5 +1,6 @@
 #include "view/view.h"
 #include "ui/font.h"
+#include "ui/ui.h"
 #include "core/texture.h"
 #include "ui/theme.h"
 #include <raymath.h>
@@ -7,12 +8,31 @@
 #include <math.h>
 #include <stddef.h>
 
-static const Color AXIS_COLOR[3] = {
-    { 230, 70, 80, 255 }, { 90, 210, 90, 255 }, { 70, 140, 250, 255 },
+/* 뷰 안에 그리는 선택·강조 색. 배경 밝기에 따라 두 벌 중 하나 (밝은 배경에서도 보이게) */
+typedef struct {
+    Color axis[3];      /* x, y, z 축 */
+    Color sel;          /* 선택한 정점·모서리, 끌어 고르는 사각형 */
+    Color active_edge;  /* 활성 메쉬 모서리 */
+    Color hover;        /* 누르면 고를 대상 */
+    Color wire;         /* 와이어 모드의 다른 메쉬 */
+    Color vert;         /* 고르지 않은 정점 */
+} ViewInk;
+
+static const ViewInk INK_DARK_BG = {
+    { { 230, 70, 80, 255 }, { 90, 210, 90, 255 }, { 70, 140, 250, 255 } },
+    { 255, 200, 60, 255 }, { 255, 255, 255, 200 }, { 120, 230, 255, 255 }, { 255, 255, 255, 255 }, { 20, 20, 30, 255 },
 };
-static const Color SEL_COLOR = { 255, 200, 60, 255 };
-static const Color ACTIVE_EDGE_COLOR = { 255, 255, 255, 200 };   /* 활성 메쉬 모서리 */
-static const Color HOVER_COLOR = { 120, 230, 255, 255 };   /* 누르면 고를 대상 */
+/* 밝은 배경: 어두운 배경과 같은 색 계열(선택 노랑, 고를 대상 하늘색)을 진하게. 흰 선만 진한 회색으로 */
+static const ViewInk INK_LIGHT_BG = {
+    { { 220, 60, 70, 255 }, { 40, 160, 70, 255 }, { 40, 110, 230, 255 } },
+    { 232, 168, 24, 255 }, { 60, 66, 76, 220 }, { 24, 168, 216, 255 }, { 60, 66, 76, 255 }, { 20, 20, 30, 255 },
+};
+static ViewInk g_ink;   /* ViewDraw가 그리기 전에 배경에 맞춰 고름 */
+
+#define AXIS_COLOR g_ink.axis
+#define SEL_COLOR g_ink.sel
+#define ACTIVE_EDGE_COLOR g_ink.active_edge
+#define HOVER_COLOR g_ink.hover
 static const StrId VIEW_NAMES[VIEW_COUNT] = { S_VIEW_TOP, S_VIEW_3D, S_VIEW_FRONT, S_VIEW_SIDE };
 
 static int LightLevel(Vector3 n) {
@@ -152,7 +172,7 @@ static void DrawViewGrid(const App *a, const Viewport *vp, Color c) {
     /* 직교 뷰: 보이는 범위만, 그리드 4칸마다 진하게 */
     Vector3 r, u, n;
     ViewAxes(vp, &r, &u, &n);
-    float half_h = vp->zoom / 2, half_w = half_h * vp->rect.width / vp->rect.height;
+    float half_h = vp->zoom / 2, half_w = half_h * vp->draw.width / vp->draw.height;
     float cr = Vector3DotProduct(vp->center, r), cu = Vector3DotProduct(vp->center, u);
     float step = a->grid;
     if (half_h / step > 60) step = 1.0f;
@@ -177,13 +197,20 @@ static void DrawViewGrid(const App *a, const Viewport *vp, Color c) {
     }
 }
 
+static bool IsLight(Color c) {
+    return c.r + c.g + c.b > 380;
+}
+
+/* 장면 배경색이 기본값이면 UI 테마의 뷰 배경색, 직접 고른 색이면 그 색 */
 static Color BgColor(const App *a) {
-    return a->scene.bg;
+    Color b = a->scene.bg, d = DEFAULT_SCENE_BG;
+    if (b.r == d.r && b.g == d.g && b.b == d.b) return TH->view_bg;
+    return b;
 }
 
 static Color GridColor(const App *a) {
     Color b = BgColor(a);
-    return ColorBrightness(b, b.r + b.g + b.b > 380 ? -0.25f : 0.25f);
+    return ColorBrightness(b, IsLight(b) ? -0.2f : 0.25f);
 }
 
 void ViewDraw(App *a, Viewport *vp) {
@@ -191,8 +218,18 @@ void ViewDraw(App *a, Viewport *vp) {
     const Object *act = s->active >= 0 ? &s->objs[s->active] : NULL;
     bool ortho = vp->kind != VIEW_3D;
 
+    g_ink = IsLight(BgColor(a)) ? INK_LIGHT_BG : INK_DARK_BG;
     BeginTextureMode(vp->rt);
     ClearBackground(BgColor(a));
+    if (vp->kind == VIEW_3D) {
+        /* 3D 뷰는 하늘처럼 위가 밝은 그라데이션 (위에서 60%까지, 그 아래는 바닥색) */
+        Color b = BgColor(a);
+        bool light = IsLight(b);
+        Color top = light ? WHITE : ColorBrightness(b, 0.12f), bot = light ? ColorBrightness(b, -0.05f) : b;
+        int gh = vp->rth * 6 / 10;
+        DrawRectangleGradientV(0, 0, vp->rtw, gh, top, bot);
+        DrawRectangle(0, gh, vp->rtw, vp->rth - gh, bot);
+    }
     BeginMode3D(vp->cam);
     DrawViewGrid(a, vp, GridColor(a));
     if (a->render_mode != RENDER_WIRE) DrawMeshes(a);
@@ -200,7 +237,7 @@ void ViewDraw(App *a, Viewport *vp) {
     for (int i = 0; i < s->count; i++) {
         const Object *o = &s->objs[i];
         if (o->hidden) continue;
-        if (a->render_mode == RENDER_WIRE) DrawEdges(vp, o, o == act ? SEL_COLOR : WHITE, false);
+        if (a->render_mode == RENDER_WIRE) DrawEdges(vp, o, o == act ? SEL_COLOR : g_ink.wire, false);
         else if (o == act && a->mode == MODE_MODEL) DrawEdges(vp, o, ACTIVE_EDGE_COLOR, false);
         /* 텍스처 모드는 칠한 면을 가리지 않게 윤곽만 */
         else if (o == act) DrawOutline(vp, o, ACTIVE_EDGE_COLOR);
@@ -231,7 +268,7 @@ void ViewDraw(App *a, Viewport *vp) {
             if (!ortho && Vector3DotProduct(Vector3Subtract(v->p, vp->cam.position), fwd) <= 0) continue;
             Vector2 sp = GetWorldToScreenEx(v->p, vp->cam, vp->rtw, vp->rth);
             int z = v->sel ? 3 : 2;
-            DrawRectangle((int)sp.x - z / 2, (int)sp.y - z / 2, z, z, v->sel ? SEL_COLOR : (Color){ 20, 20, 30, 255 });
+            DrawRectangle((int)sp.x - z / 2, (int)sp.y - z / 2, z, z, v->sel ? SEL_COLOR : g_ink.vert);
             if (!v->sel) DrawPixel((int)sp.x, (int)sp.y, WHITE);
         }
     }
@@ -243,17 +280,29 @@ void ViewDraw(App *a, Viewport *vp) {
         if (ortho || Vector3DotProduct(Vector3Subtract(p, vp->cam.position), fwd) > 0) {
             sp = GetWorldToScreenEx(p, vp->cam, vp->rtw, vp->rth);
             /* 반지름은 커서의 이동 화살표보다 커서 가려지지 않게 */
-            DrawPixelRing((int)sp.x, (int)sp.y, VERT_RING_R + 1, (Color){ 20, 20, 30, 255 });
+            DrawPixelRing((int)sp.x, (int)sp.y, VERT_RING_R + 1, g_ink.vert);
             DrawPixelRing((int)sp.x, (int)sp.y, VERT_RING_R, HOVER_COLOR);
         }
     }
     EndTextureMode();
 
-    DrawTexturePro(vp->rt.texture, (Rectangle){ 0, 0, (float)vp->rtw, (float)-vp->rth }, vp->rect,
+    /* 반투명 선을 그린 자리는 렌더 텍스처의 알파가 1보다 작아짐 (색은 이미 섞여 있음):
+       창 바탕이 비치지 않게 섞지 않고 그대로 옮긴다 */
+    BeginScissorMode((int)vp->rect.x, (int)vp->rect.y, (int)vp->rect.width, (int)vp->rect.height);
+    rlDrawRenderBatchActive();
+    rlDisableColorBlend();
+    DrawTexturePro(vp->rt.texture, (Rectangle){ 0, 0, (float)vp->rtw, (float)-vp->rth }, vp->draw,
                    (Vector2){ 0, 0 }, 0.0f, WHITE);
-    FontDraw(T(VIEW_NAMES[vp->kind]), (Vector2){ vp->rect.x + 6, vp->rect.y + 4 }, ColorAlpha(WHITE, 0.7f));
-    bool hover = CheckCollisionPointRec(GetMousePosition(), vp->rect);
-    DrawRectangleLinesEx(vp->rect, 1, hover ? (Color)THEME_LINE_HI : (Color)THEME_LINE);
+    rlDrawRenderBatchActive();
+    rlEnableColorBlend();
+    EndScissorMode();
+    /* 뷰 이름: 어떤 배경색 위에서도 읽히게 딱지 위에 */
+    const char *name = T(VIEW_NAMES[vp->kind]);
+    Vector2 ns = FontMeasure(name);
+    UIFillRound((Rectangle){ vp->rect.x + 4, vp->rect.y + 4, ns.x + 12, ns.y + 4 }, TH->chip);
+    FontDraw(name, (Vector2){ vp->rect.x + 10, vp->rect.y + 6 }, TH->chip_text);
+    /* 뷰 사이 분할선은 AppDraw가 깐 2px 틈. 마우스를 올린 뷰만 안쪽에 같은 굵기로 강조 */
+    if (CheckCollisionPointRec(GetMousePosition(), vp->rect)) DrawRectangleLinesEx(vp->rect, 2, TH->line_hi);
 
     if (a->model.box.width > 0 && CheckCollisionRecs(a->model.box, vp->rect)) {
         BeginScissorMode((int)vp->rect.x, (int)vp->rect.y, (int)vp->rect.width, (int)vp->rect.height);
