@@ -3,6 +3,7 @@
 #include "ui/font.h"
 #include "ui/i18n.h"
 #include "core/texture.h"
+#include "ui/theme.h"
 #include <raylib.h>
 #include <ctype.h>
 #include <stdio.h>
@@ -124,10 +125,10 @@ void UIInit(mu_Context *ctx) {
     ctx->style->size.y = 16;
     ctx->style->padding = 4;
     ctx->style->spacing = 3;
-    ctx->style->colors[MU_COLOR_WINDOWBG] = (mu_Color){ 34, 32, 44, 255 };
-    ctx->style->colors[MU_COLOR_BUTTON]   = (mu_Color){ 60, 58, 78, 255 };
-    ctx->style->colors[MU_COLOR_BUTTONHOVER] = (mu_Color){ 84, 80, 108, 255 };
-    ctx->style->colors[MU_COLOR_BUTTONFOCUS] = (mu_Color){ 110, 104, 140, 255 };
+    ctx->style->colors[MU_COLOR_WINDOWBG] = (mu_Color)THEME_PANEL;
+    ctx->style->colors[MU_COLOR_BUTTON]   = (mu_Color)THEME_BUTTON;
+    ctx->style->colors[MU_COLOR_BUTTONHOVER] = (mu_Color)THEME_BUTTON_HOV;
+    ctx->style->colors[MU_COLOR_BUTTONFOCUS] = (mu_Color)THEME_BUTTON_PRS;
 }
 
 void UIShutdown(void) {
@@ -573,9 +574,9 @@ bool UIIconButton(mu_Context *ctx, int icon, const char *tip, bool active) {
     mu_Color saved[3];
     if (active) {
         for (int i = 0; i < 3; i++) saved[i] = ctx->style->colors[MU_COLOR_BUTTON + i];
-        ctx->style->colors[MU_COLOR_BUTTON]      = (mu_Color){ 120, 104, 60, 255 };
-        ctx->style->colors[MU_COLOR_BUTTONHOVER] = (mu_Color){ 146, 126, 70, 255 };
-        ctx->style->colors[MU_COLOR_BUTTONFOCUS] = (mu_Color){ 170, 146, 80, 255 };
+        ctx->style->colors[MU_COLOR_BUTTON]      = (mu_Color)THEME_SEL;
+        ctx->style->colors[MU_COLOR_BUTTONHOVER] = (mu_Color)THEME_SEL_HOV;
+        ctx->style->colors[MU_COLOR_BUTTONFOCUS] = (mu_Color)THEME_SEL_PRS;
     }
     bool clicked = mu_button_ex(ctx, NULL, icon, MU_OPT_ALIGNCENTER) != 0;
     if (active)
@@ -601,9 +602,9 @@ bool UIToggleButton(mu_Context *ctx, const char *label, bool active) {
     mu_Color saved[3];
     if (active) {
         for (int i = 0; i < 3; i++) saved[i] = ctx->style->colors[MU_COLOR_BUTTON + i];
-        ctx->style->colors[MU_COLOR_BUTTON]      = (mu_Color){ 120, 104, 60, 255 };
-        ctx->style->colors[MU_COLOR_BUTTONHOVER] = (mu_Color){ 146, 126, 70, 255 };
-        ctx->style->colors[MU_COLOR_BUTTONFOCUS] = (mu_Color){ 170, 146, 80, 255 };
+        ctx->style->colors[MU_COLOR_BUTTON]      = (mu_Color)THEME_SEL;
+        ctx->style->colors[MU_COLOR_BUTTONHOVER] = (mu_Color)THEME_SEL_HOV;
+        ctx->style->colors[MU_COLOR_BUTTONFOCUS] = (mu_Color)THEME_SEL_PRS;
     }
     bool clicked = mu_button_ex(ctx, label, 0, MU_OPT_ALIGNCENTER) != 0;
     if (active)
@@ -626,9 +627,9 @@ void UITooltipDraw(void) {
     /* 화면 밖으로 나가지 않게 */
     if (x + w > GetScreenWidth()) x = GetScreenWidth() - w - 2;
     if (y + h > GetScreenHeight()) y = m.y - h - 6;
-    FillRound((Rectangle){ x - PX, y - PX, w + PX * 2, h + PX * 2 }, (Color){ 255, 200, 60, 255 }, 2);
-    FillRound((Rectangle){ x, y, w, h }, (Color){ 20, 18, 28, 255 }, 1);
-    FontDraw(g_tip, (Vector2){ x + 6, y + 4 }, (Color){ 240, 236, 228, 255 });
+    FillRound((Rectangle){ x - PX, y - PX, w + PX * 2, h + PX * 2 }, (Color)THEME_ACCENT, 2);
+    FillRound((Rectangle){ x, y, w, h }, (Color)THEME_DARK, 1);
+    FontDraw(g_tip, (Vector2){ x + 6, y + 4 }, (Color)THEME_TIP_TEXT);
 }
 
 /* ---- raylib로 직접 그리는 버튼 (텍스처 모드 도구줄 등) ---- */
@@ -636,7 +637,7 @@ void UITooltipDraw(void) {
 bool UIIconButtonRect(Rectangle r, int icon, const char *tip, bool active, bool blocked) {
     Vector2 m = GetMousePosition();
     bool hover = !blocked && CheckCollisionPointRec(m, r);
-    Color bg = active ? (Color){ 120, 104, 60, 255 } : hover ? (Color){ 84, 80, 108, 255 } : (Color){ 52, 50, 68, 255 };
+    Color bg = active ? (Color)THEME_SEL : hover ? (Color)THEME_BUTTON_HOV : (Color)THEME_BUTTON_FLAT;
     UIFillRound(r, bg);
     UIDrawPixelIcon(icon, (mu_Rect){ (int)r.x, (int)r.y, (int)r.width, (int)r.height }, (Color){ 230, 230, 230, 255 });
     if (tip && hover) {
@@ -655,7 +656,7 @@ bool UIIconButtonRect(Rectangle r, int icon, const char *tip, bool active, bool 
 bool UIButtonRect(Rectangle r, const char *label, bool active, bool blocked) {
     Vector2 m = GetMousePosition();
     bool hover = !blocked && CheckCollisionPointRec(m, r);
-    Color bg = active ? (Color){ 120, 104, 60, 255 } : hover ? (Color){ 84, 80, 108, 255 } : (Color){ 52, 50, 68, 255 };
+    Color bg = active ? (Color)THEME_SEL : hover ? (Color)THEME_BUTTON_HOV : (Color)THEME_BUTTON_FLAT;
     UIFillRound(r, bg);
     Vector2 ts = FontMeasure(label);
     FontDraw(label, (Vector2){ r.x + (int)((r.width - ts.x) / 2), r.y + (int)((r.height - ts.y) / 2) }, WHITE);
@@ -679,7 +680,7 @@ static bool DragArea(mu_Context *ctx, const char *name, mu_Rect r, float *u, flo
 }
 
 static void Marker(mu_Context *ctx, int x, int y) {
-    mu_draw_box(ctx, mu_rect(x - 3, y - 3, 7, 7), mu_color(20, 18, 28, 255));
+    mu_draw_box(ctx, mu_rect(x - 3, y - 3, 7, 7), (mu_Color)THEME_DARK);
     mu_draw_box(ctx, mu_rect(x - 2, y - 2, 5, 5), mu_color(255, 255, 255, 255));
 }
 

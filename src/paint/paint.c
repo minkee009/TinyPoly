@@ -8,6 +8,7 @@
 #include "ui/font.h"
 #include "paint/uv.h"
 #include "view/view.h"
+#include "ui/theme.h"
 #include <raymath.h>
 #include <math.h>
 #include <stdio.h>
@@ -343,7 +344,7 @@ void PaintUpdate(App *a, bool input_ok) {
 
 static void DrawToolbar(App *a) {
     Rectangle c = a->canvas_rect;
-    DrawRectangle((int)c.x, (int)c.y, (int)c.width, TOOLBAR_H, (Color){ 30, 28, 40, 255 });
+    DrawRectangle((int)c.x, (int)c.y, (int)c.width, TOOLBAR_H, (Color)THEME_TOOLBAR);
     static const int icons[TOOL_COUNT] = { UI_ICON_UV, UI_ICON_PEN, UI_ICON_PICK, UI_ICON_FILL,
                                            UI_ICON_LINE, UI_ICON_RECT, UI_ICON_CIRCLE, UI_ICON_SELECT };
     const char *tips[TOOL_COUNT] = { TK(S_TOOL_UV, "V"), TK(S_TOOL_PEN, "B"), TK(S_TOOL_PICK, "I, ctrl+click"),
@@ -388,7 +389,7 @@ static void DrawToolbar(App *a) {
 
 void PaintDraw(App *a) {
     Rectangle ar = TexViewArea(a);
-    DrawRectangleRec(ar, (Color){ 22, 20, 30, 255 });
+    DrawRectangleRec(ar, (Color)THEME_CANVAS);
     BeginScissorMode((int)ar.x, (int)ar.y, (int)ar.width, (int)ar.height);
 
     Vector2 o = TexViewOrigin(a);
@@ -411,7 +412,7 @@ void PaintDraw(App *a) {
         for (int i = 0; i <= th; i += step)
             DrawLineV(TexViewToScreen(a, (Vector2){ 0, (float)i }), TexViewToScreen(a, (Vector2){ (float)tw, (float)i }), gc);
     }
-    DrawRectangleLinesEx((Rectangle){ tr.x - 1, tr.y - 1, tr.width + 2, tr.height + 2 }, 1, (Color){ 90, 86, 110, 255 });
+    DrawRectangleLinesEx((Rectangle){ tr.x - 1, tr.y - 1, tr.width + 2, tr.height + 2 }, 1, (Color)THEME_LINE_MID);
     UVDraw(a);
 
     if (a->paint.sw > 0) {

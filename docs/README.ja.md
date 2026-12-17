@@ -9,7 +9,7 @@
 4 分割ビューでクリック・ドラッグしてメッシュを作り、128×128 のドット絵テクスチャ（最大 1024×1024）を手で描いて<br>
 OBJ / glTF / GLB に書き出します。
 
-![version](https://img.shields.io/badge/version-0.5.5-f8c040)
+![version](https://img.shields.io/badge/version-0.5.6-f8c040)
 ![language](https://img.shields.io/badge/C23-raylib%205.5-3ca0fa)
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8474be)
 ![license](https://img.shields.io/badge/license-MIT-50d250)
