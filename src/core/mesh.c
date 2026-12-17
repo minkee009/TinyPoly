@@ -516,12 +516,12 @@ static size_t TexBufBytes(const TexBuf *t) {
 void SceneResetPalette(Scene *s) {
     memcpy(s->palette, DEFAULT_PALETTE, sizeof DEFAULT_PALETTE);
     s->npalette = 16;
-    s->bg = DEFAULT_PALETTE[1];
 }
 
 void SceneInit(Scene *s) {
     memset(s, 0, sizeof *s);
     s->active = -1;
+    s->bg = DEFAULT_SCENE_BG;
     SceneResetPalette(s);
     /* 8픽셀 체크무늬: UV 위치가 잘 보이도록 */
     s->tex = TexBufNew(128, 128);

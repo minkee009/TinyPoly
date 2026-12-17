@@ -10,6 +10,9 @@
 #define MIN_TEX_SIZE   16
 #define MAX_TEX_SIZE   1024
 
+/* 새 씬의 3D 뷰 배경색: 창 UI와 같은 계열의 어두운 회색. 씬 파일에는 씬마다 저장됨 */
+#define DEFAULT_SCENE_BG ((Color){ 44, 47, 54, 255 })   /* #2C2F36 */
+
 typedef struct {
     Vector3 p;
     bool sel;
