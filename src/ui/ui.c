@@ -193,9 +193,9 @@ static void DrawIcon(int id, mu_Rect rect, mu_Color mc) {
 
     /* DrawTriangle은 화면 기준 반시계 방향으로 꼭짓점을 넘겨야 그려짐 */
     switch (id) {
-    case MU_ICON_CLOSE:   /* 창 제목줄의 X: 도트 아이콘, 올려두면 강조색 */
+    case MU_ICON_CLOSE:   /* 창 제목줄의 X: 도트 아이콘, 올려두면 밝은 파랑 */
         if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ rect.x, rect.y, rect.w, rect.h }))
-            c = (Color){ 255, 200, 60, 255 };
+            c = (Color)THEME_CLOSE_HOV;
         UIDrawPixelIcon(UI_ICON_CLOSE, rect, c);
         break;
     case MU_ICON_CHECK:
