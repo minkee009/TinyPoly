@@ -9,10 +9,12 @@
 #define OVERLAY_FMT  "tinypoly-pixel-10-%s.overlay.otf"
 
 /* 이 글꼴의 줄 높이(ascent 12 + descent 4)는 16칸, 글자 몸통은 10칸.
-   16칸 크기로 읽어야 글꼴 한 칸 = 그림 한 칸이 된다. 화면에는 위 3칸을 뺀 10칸을 한 줄로 쓴다 */
+   16칸 크기로 읽어야 글꼴 한 칸 = 그림 한 칸이 된다.
+   글자 그림은 모두 16칸 중 4~13번째 칸 안에 있다 (한중일 글자 4~12, 영문 대문자 5~11, g p y 아래 13).
+   화면에는 위 4칸을 뺀 10칸을 한 줄로 쓴다. 다른 글꼴로 바꾸면 Rebuild가 넘치는 글자를 알려 줌 */
 #define LOAD_PX   16
 #define LINE_PX   10
-#define TOP_SKIP  3
+#define TOP_SKIP  4
 
 #define MAX_CP    0x30000         /* 이보다 큰 글자는 '?'로 */
 
@@ -72,6 +74,28 @@ static bool BlankGlyph(int cp, GlyphInfo *g) {
     return true;
 }
 
+/* 글자 그림이 한 줄(TOP_SKIP부터 LINE_PX칸) 밖으로 나가면 경고 (글꼴을 바꿨을 때 칸 수를 다시 맞추라고) */
+static void CheckLine(const GlyphInfo *g, int count) {
+    static bool warned;
+    for (int i = 0; i < count && !warned; i++) {
+        const Image *im = &g[i].image;
+        const unsigned char *px = im->data;
+        if (!px || im->format != PIXELFORMAT_UNCOMPRESSED_GRAYSCALE) continue;
+        for (int y = 0; y < im->height && !warned; y++) {
+            int row = g[i].offsetY + y;
+            if (row >= TOP_SKIP && row < TOP_SKIP + LINE_PX) continue;
+            for (int x = 0; x < im->width; x++) {
+                if (px[y * im->width + x]) {
+                    TraceLog(LOG_WARNING, "FONT: glyph U+%04X row %d is outside the line (%d..%d)",
+                             g[i].value, row, TOP_SKIP, TOP_SKIP + LINE_PX - 1);
+                    warned = true;
+                    break;
+                }
+            }
+        }
+    }
+}
+
 static void Rebuild(void) {
     int n = 0;
     for (int cp = 32; cp < MAX_CP; cp++)
@@ -100,6 +124,8 @@ static void Rebuild(void) {
     MemFree(bs);
     MemFree(cps);
     MemFree(rest);
+
+    CheckLine(out, m);
 
     memset(g_have, 0, sizeof g_have);
     memset(g_want, 0, sizeof g_want);
