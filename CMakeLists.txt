@@ -42,6 +42,11 @@ elseif(APPLE)
         MACOSX_BUNDLE_ICON_FILE "icon.icns"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
         MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}")
+    # Finder는 번들 폴더가 처음 생길 때(아이콘·Info.plist가 들어가기 전) 모습을 기억하므로
+    # 다 만든 뒤 번들의 수정 시각을 바꿔 다시 읽게 함
+    add_custom_command(TARGET TinyPoly POST_BUILD
+        COMMAND touch "$<TARGET_BUNDLE_DIR:TinyPoly>"
+        VERBATIM)
 endif()
 
 # Release는 디버그 기호를 빼서 작게 (macOS 링커는 -s를 안 씀)
