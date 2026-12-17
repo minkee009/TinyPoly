@@ -2,7 +2,8 @@
 #define TINYPOLY_UI_THEME_H
 
 /* UI 색을 한곳에 모아 둠. 배경과 버튼은 스틸 블루 쪽으로 살짝 푸른 회색,
-   켜진 버튼은 스틸 블루. 노란 강조색은 아이콘 점, 툴팁·알림 테두리에서 그대로 씀 */
+   켜진 버튼은 스틸 블루. 창 닫기 X(올림)와 툴팁·알림 테두리는 하늘색.
+   노란 강조색은 아이콘 점에 그대로 씀 */
 
 #include <raylib.h>
 
@@ -25,15 +26,16 @@
 #define THEME_SEL         THEME_RGB(58, 92, 150)
 #define THEME_SEL_HOV     THEME_RGB(71, 112, 183)
 #define THEME_SEL_PRS     THEME_RGB(82, 131, 213)
-#define THEME_CLOSE_HOV   THEME_RGB(116, 155, 220)  /* 창 닫기 X에 올렸을 때: 같은 색조의 밝은 파랑 */
+#define THEME_CLOSE_HOV   THEME_RGB(106, 184, 252)  /* 창 닫기 X에 올렸을 때: 하늘색 #6AB8FC */
 
 /* 선 */
 #define THEME_LINE        THEME_RGB(48, 55, 66)     /* 뷰 테두리 */
 #define THEME_LINE_HI     THEME_RGB(116, 129, 150)  /* 올려 둔 뷰 테두리, 팔레트 + 칸 */
 #define THEME_LINE_MID    THEME_RGB(86, 95, 110)    /* 텍스처 테두리 */
 
-/* 강조색과 글자 */
-#define THEME_ACCENT      THEME_RGB(255, 200, 60)
+/* 강조색, 툴팁·알림 */
+#define THEME_ACCENT      THEME_RGB(255, 200, 60)    /* 노란 강조색 (아이콘 점 등) */
+#define THEME_TIP_BORDER  THEME_RGB(106, 184, 252)  /* 툴팁·알림 테두리: 닫기 X와 같은 하늘색 */
 #define THEME_TIP_TEXT    THEME_RGB(240, 236, 228)
 
 #endif

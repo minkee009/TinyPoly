@@ -306,7 +306,7 @@ void PanelToast(const App *a) {
     if (!a->msg[0] || GetTime() - a->msg_time > 3.0) return;
     Vector2 ts = FontMeasure(a->msg);
     Rectangle r = { 10, GetScreenHeight() - ts.y - 22, ts.x + 16, ts.y + 10 };
-    UIFillRound((Rectangle){ r.x - 2, r.y - 2, r.width + 4, r.height + 4 }, (Color)THEME_ACCENT);
+    UIFillRound((Rectangle){ r.x - 2, r.y - 2, r.width + 4, r.height + 4 }, (Color)THEME_TIP_BORDER);
     UIFillRound(r, (Color)THEME_DARK);
     FontDraw(a->msg, (Vector2){ r.x + 8, r.y + 5 }, (Color)THEME_TIP_TEXT);
 }
