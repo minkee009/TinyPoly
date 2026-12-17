@@ -4,6 +4,7 @@
 #include "app/project.h"
 #include "core/texture.h"
 #include "ui/ui.h"
+#include "ui/i18n.h"
 #include "paint/uv.h"
 #include <stdio.h>
 
@@ -55,6 +56,13 @@ static int MenuButton(mu_Context *ctx, const char *label) {
     return mu_button(ctx, label);
 }
 
+/* 메뉴용 글자: 폭을 재 둠 (메뉴가 글자에 맞게 넓어지도록) */
+static void MenuLabel(mu_Context *ctx, const char *text) {
+    int w = ctx->text_width(NULL, text, -1) + ctx->style->padding * 2;
+    if (w > g_menu_need) g_menu_need = w;
+    mu_label(ctx, text);
+}
+
 static void MenuBody(App *a, int width) {
     mu_Context *ctx = a->ui;
     const int w1[] = { width };
@@ -65,60 +73,61 @@ static void MenuBody(App *a, int width) {
     switch (a->menu) {
     case MENU_ADD:
         mu_layout_row(ctx, 1, w1, 0);
-        mu_label(ctx, "add mesh");
+        MenuLabel(ctx, T(S_ADD_MESH));
+        /* 메뉴는 번역한 이름, 새 메쉬 이름(PRIM_NAMES)은 파일에 남으므로 영어 그대로 */
         for (int i = 0; i < PRIM_COUNT; i++)
-            if (MenuButton(ctx, PRIM_NAMES[i])) { ModelAddPrim(a, i); ClosePopup(ctx); }
+            if (MenuButton(ctx, T(S_PRIM_PLANE + i))) { ModelAddPrim(a, i); ClosePopup(ctx); }
         break;
     case MENU_VERTEX: {
         int nv = o ? ObjCountSelected(o, false) : 0;
         char title[48];
-        snprintf(title, sizeof title, "%d %s", nv, nv == 1 ? "vertex" : "vertices");
+        snprintf(title, sizeof title, T(nv == 1 ? S_N_VERT_1 : S_N_VERTS), nv);
         mu_layout_row(ctx, 1, w1, 0);
-        mu_label(ctx, title);
+        MenuLabel(ctx, title);
         /* 합치기는 정점 2개 이상일 때만 */
         if (nv < 2) UIPushDisabled(ctx);
-        bool merge = MenuButton(ctx, "merge");
+        bool merge = MenuButton(ctx, T(S_MERGE));
         if (nv < 2) {
             UIPopDisabled(ctx);
-            UITip(ctx, "select 2+ vertices to merge (box drag or shift+click)");
+            UITip(ctx, T(S_MERGE_HELP));
         } else if (merge) {
             ModelMerge(a);
             ClosePopup(ctx);
         }
-        if (MenuButton(ctx, "snap to grid")) { ModelSnap(a); ClosePopup(ctx); }
-        if (MenuButton(ctx, "delete (del)")) { ModelDeleteVerts(a); ClosePopup(ctx); }
+        if (MenuButton(ctx, T(S_SNAP))) { ModelSnap(a); ClosePopup(ctx); }
+        if (MenuButton(ctx, TK(S_DELETE, "del"))) { ModelDeleteVerts(a); ClosePopup(ctx); }
         break;
     }
     case MENU_FACE:
     case MENU_MESH: {
-        char title[64];
+        char title[96];
         if (a->menu == MENU_FACE) {
             int nf = o ? ObjCountSelected(o, true) : 0;
-            snprintf(title, sizeof title, "%d %s", nf, nf == 1 ? "face" : "faces");
+            snprintf(title, sizeof title, T(nf == 1 ? S_N_FACE_1 : S_N_FACES), nf);
         } else {
-            snprintf(title, sizeof title, "mesh: %s", o ? o->name : "");
+            snprintf(title, sizeof title, T(S_MESH_TITLE), o ? o->name : "");
         }
         mu_layout_row(ctx, 1, w1, 0);
-        mu_label(ctx, title);
+        MenuLabel(ctx, title);
         if (a->menu == MENU_FACE) {
-            if (MenuButton(ctx, "extrude (E)"))     { ModelExtrude(a); ClosePopup(ctx); }
-            if (MenuButton(ctx, "delete face (X)")) { ModelDeleteFaces(a); ClosePopup(ctx); }
-            if (MenuButton(ctx, "face props (F)"))  a->menu = MENU_FACEPROPS;
+            if (MenuButton(ctx, TK(S_EXTRUDE, "E")))     { ModelExtrude(a); ClosePopup(ctx); }
+            if (MenuButton(ctx, TK(S_DELETE_FACE, "X"))) { ModelDeleteFaces(a); ClosePopup(ctx); }
+            if (MenuButton(ctx, TK(S_FACE_PROPS, "F")))  a->menu = MENU_FACEPROPS;
         } else {
-            if (MenuButton(ctx, "mesh props (G)"))  a->menu = MENU_MESHPROPS;
-            if (MenuButton(ctx, "center origin"))   { ModelCenterOrigin(a); ClosePopup(ctx); }
+            if (MenuButton(ctx, TK(S_MESH_PROPS, "G")))  a->menu = MENU_MESHPROPS;
+            if (MenuButton(ctx, T(S_CENTER_ORIGIN)))   { ModelCenterOrigin(a); ClosePopup(ctx); }
         }
         /* 메쉬 이름 바꾸기: 이름 칸은 project 창에 있으므로 창도 연다 */
-        if (MenuButton(ctx, "rename mesh"))         { a->rename_idx = a->scene.active; a->show_overview = 1; ClosePopup(ctx); }
-        mu_label(ctx, "mirror");
+        if (MenuButton(ctx, T(S_RENAME)))         { a->rename_idx = a->scene.active; a->show_overview = 1; ClosePopup(ctx); }
+        MenuLabel(ctx, T(S_MIRROR));
         mu_layout_row(ctx, 3, w3, 0);
         if (MenuButton(ctx, "x")) { ModelMirror(a, 0); ClosePopup(ctx); }
         if (MenuButton(ctx, "y")) { ModelMirror(a, 1); ClosePopup(ctx); }
         if (MenuButton(ctx, "z")) { ModelMirror(a, 2); ClosePopup(ctx); }
         mu_layout_row(ctx, 1, w1, 0);
-        if (MenuButton(ctx, "clone"))                 { ModelClone(a); ClosePopup(ctx); }
-        if (MenuButton(ctx, "copy (ctrl+c)"))         { ModelCopy(a); ClosePopup(ctx); }
-        if (MenuButton(ctx, "delete mesh (ctrl+x)"))  { ModelDeleteMesh(a); ClosePopup(ctx); }
+        if (MenuButton(ctx, T(S_CLONE)))                 { ModelClone(a); ClosePopup(ctx); }
+        if (MenuButton(ctx, TK(S_COPY, "ctrl+c")))         { ModelCopy(a); ClosePopup(ctx); }
+        if (MenuButton(ctx, TK(S_DELETE_MESH, "ctrl+x")))  { ModelDeleteMesh(a); ClosePopup(ctx); }
         break;
     }
     case MENU_FACEPROPS:
@@ -129,7 +138,7 @@ static void MenuBody(App *a, int width) {
         if (!f) { ClosePopup(ctx); break; }
         if (a->menu != MENU_FACEOPTS) {
             mu_layout_row(ctx, 1, w1, 0);
-            mu_label(ctx, "face color");
+            MenuLabel(ctx, T(S_FACE_COLOR));
             mu_layout_row(ctx, 8, (int[]){ SWATCH_SIZE, SWATCH_SIZE, SWATCH_SIZE, SWATCH_SIZE,
                                            SWATCH_SIZE, SWATCH_SIZE, SWATCH_SIZE, SWATCH_SIZE },
                           SWATCH_SIZE);
@@ -137,42 +146,44 @@ static void MenuBody(App *a, int width) {
             for (int i = 0; i < shown; i++)
                 if (Swatch(ctx, 2000 + i, a->scene.palette[i], ColorEq(f->color, a->scene.palette[i]), false) == 1)
                     ModelSetFaceColor(a, a->scene.palette[i]);
-            mu_layout_row(ctx, 2, (int[]){ SWATCH_SIZE, 175 }, 0);
+            const int sw_row = SWATCH_SIZE * 8 + ctx->style->spacing * 7;
+            if (sw_row > g_menu_need) g_menu_need = sw_row;
+            mu_layout_row(ctx, 2, (int[]){ SWATCH_SIZE, -1 }, 0);
             UISwatch(ctx, mu_layout_next(ctx), a->color);
-            if (MenuButton(ctx, "use color 1")) ModelSetFaceColor(a, (Color){ a->color.r, a->color.g, a->color.b, 255 });
+            if (MenuButton(ctx, T(S_USE_COLOR1))) ModelSetFaceColor(a, (Color){ a->color.r, a->color.g, a->color.b, 255 });
         }
         if (a->menu != MENU_FACECOLOR) {
             mu_layout_row(ctx, 1, w1, 0);
-            FaceFlagCheckbox(a, "double sided", FACE_DOUBLE, false);
-            FaceFlagCheckbox(a, "shaded", FACE_NOSHADE, true);
-            FaceFlagCheckbox(a, "textured", FACE_NOTEX, true);
-            FaceFlagCheckbox(a, "draw behind", FACE_BEHIND, false);
+            FaceFlagCheckbox(a, T(S_DOUBLE_SIDED), FACE_DOUBLE, false);
+            FaceFlagCheckbox(a, T(S_SHADED), FACE_NOSHADE, true);
+            FaceFlagCheckbox(a, T(S_TEXTURED), FACE_NOTEX, true);
+            FaceFlagCheckbox(a, T(S_DRAW_BEHIND), FACE_BEHIND, false);
         }
         break;
     }
     case MENU_MESHPROPS: {
         if (!o) { ClosePopup(ctx); break; }
         mu_layout_row(ctx, 1, w1, 0);
-        mu_label(ctx, "name");
+        MenuLabel(ctx, T(S_NAME));
         if (UITextbox(ctx, o->name, sizeof o->name) & MU_RES_CHANGE) a->dirty = true;
         int hidden = o->hidden, locked = o->locked;
-        if (mu_checkbox(ctx, "hidden", &hidden) & MU_RES_CHANGE) { AppMark(a); o = AppActive(a); o->hidden = hidden; }
-        if (mu_checkbox(ctx, "locked", &locked) & MU_RES_CHANGE) { AppMark(a); o = AppActive(a); o->locked = locked; }
-        if (MenuButton(ctx, "center to middle")) ModelCenterOrigin(a);
+        if (mu_checkbox(ctx, T(S_HIDDEN), &hidden) & MU_RES_CHANGE) { AppMark(a); o = AppActive(a); o->hidden = hidden; }
+        if (mu_checkbox(ctx, T(S_LOCKED), &locked) & MU_RES_CHANGE) { AppMark(a); o = AppActive(a); o->locked = locked; }
+        if (MenuButton(ctx, T(S_CENTER_MIDDLE))) ModelCenterOrigin(a);
         break;
     }
     case MENU_UV:
         mu_layout_row(ctx, 1, w1, 0);
-        if (MenuButton(ctx, "rotate (R)"))          { UVRotate(a); }
-        if (MenuButton(ctx, "flip h (H)"))          { UVFlip(a, false); }
-        if (MenuButton(ctx, "flip v (shift+H)"))    { UVFlip(a, true); }
-        if (MenuButton(ctx, "reset (project)"))     { UVReset(a); }
-        if (MenuButton(ctx, "copy uv (ctrl+c)"))    { UVCopy(a); ClosePopup(ctx); }
-        if (MenuButton(ctx, "paste uv (ctrl+v)"))   { UVPaste(a); ClosePopup(ctx); }
+        if (MenuButton(ctx, TK(S_ROTATE, "R")))          { UVRotate(a); }
+        if (MenuButton(ctx, TK(S_FLIP_H, "H")))          { UVFlip(a, false); }
+        if (MenuButton(ctx, TK(S_FLIP_V, "shift+H")))    { UVFlip(a, true); }
+        if (MenuButton(ctx, T(S_UV_RESET)))     { UVReset(a); }
+        if (MenuButton(ctx, TK(S_COPY_UV, "ctrl+c")))    { UVCopy(a); ClosePopup(ctx); }
+        if (MenuButton(ctx, TK(S_PASTE_UV, "ctrl+v")))   { UVPaste(a); ClosePopup(ctx); }
         break;
     case MENU_TEXSIZE: {
         mu_layout_row(ctx, 1, w1, 0);
-        mu_label(ctx, "texture size");
+        MenuLabel(ctx, T(S_TEX_SIZE));
         static const int sizes[] = { 128, 256, 512, 1024 };
         for (int i = 0; i < 4; i++) {
             char l[24];
@@ -186,24 +197,28 @@ static void MenuBody(App *a, int width) {
                 a->tex_zoom = 0;
                 a->tex_pan = (Vector2){ 0 };
                 a->tex_dirty = true;
-                AppMsg(a, "texture %dx%d", n, n);
+                AppMsg(a, T(S_MSG_TEX_SIZE), n, n);
                 ClosePopup(ctx);
             }
         }
-        mu_label(ctx, "keeps top-left");
+        MenuLabel(ctx, T(S_KEEPS_TOPLEFT));
         break;
     }
-    case MENU_FILE:
-        mu_layout_row(ctx, 2, (int[]){ 128, 128 }, 0);
-        if (MenuButton(ctx, "new"))           { ProjectNew(a); ClosePopup(ctx); }
-        if (MenuButton(ctx, "open..."))       { ClosePopup(ctx); ProjectOpen(a); }
-        if (MenuButton(ctx, "save"))          { ClosePopup(ctx); ProjectSave(a); }
-        if (MenuButton(ctx, "save as..."))    { ClosePopup(ctx); ProjectSaveAs(a); }
-        if (MenuButton(ctx, "import png...")) { ClosePopup(ctx); ProjectImportPNG(a); }
-        if (MenuButton(ctx, "export..."))     { ClosePopup(ctx); a->show_export = 1; }
-        mu_layout_row(ctx, 1, (int[]){ 260 }, 0);
-        mu_label(ctx, "or drop .tpm/.png here");
+    case MENU_FILE: {
+        /* 두 칸씩: 칸 폭은 가장 긴 글자에 맞춤 */
+        const int sp = ctx->style->spacing, half = (width - sp) / 2;
+        mu_layout_row(ctx, 2, (int[]){ half, half }, 0);
+        if (MenuButton(ctx, T(S_NEW)))             { ProjectNew(a); ClosePopup(ctx); }
+        if (MenuButton(ctx, T(S_OPEN_DOTS)))       { ClosePopup(ctx); ProjectOpen(a); }
+        if (MenuButton(ctx, T(S_SAVE)))            { ClosePopup(ctx); ProjectSave(a); }
+        if (MenuButton(ctx, T(S_SAVE_AS_DOTS)))    { ClosePopup(ctx); ProjectSaveAs(a); }
+        if (MenuButton(ctx, T(S_IMPORT_PNG_DOTS))) { ClosePopup(ctx); ProjectImportPNG(a); }
+        if (MenuButton(ctx, T(S_EXPORT_DOTS)))     { ClosePopup(ctx); a->show_export = 1; }
+        g_menu_need = g_menu_need * 2 + sp;
+        mu_layout_row(ctx, 1, w1, 0);
+        MenuLabel(ctx, T(S_DROP_HINT));
         break;
+    }
     default:
         break;
     }

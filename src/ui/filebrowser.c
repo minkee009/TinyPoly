@@ -1,5 +1,6 @@
 #include "ui/filebrowser.h"
 #include "ui/ui.h"
+#include "ui/i18n.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -179,7 +180,7 @@ bool FbUpdate(FileBrowser *fb, mu_Context *ctx, char *out, size_t size) {
     int W = GetScreenWidth(), H = GetScreenHeight();
     mu_Rect r = mu_rect(W / 2 - 320, H / 2 - 250, 640, 500);
     bool closed;
-    if (!UIBeginWindow(ctx, "files", r, MU_OPT_NORESIZE, &closed)) {
+    if (!UIBeginWindow(ctx, T(S_FILES), r, MU_OPT_NORESIZE, &closed)) {
         if (closed) FbClose(fb);
         return false;
     }
@@ -191,13 +192,13 @@ bool FbUpdate(FileBrowser *fb, mu_Context *ctx, char *out, size_t size) {
 
     /* 위로 / 홈 / 드라이브 / 현재 폴더 */
     int widths[32], n = 0;
-    widths[n++] = 44;
-    widths[n++] = 60;
+    widths[n++] = 34;
+    widths[n++] = 34;
     for (int i = 0; i < g_ndrives && n < 30; i++) widths[n++] = 36;
     widths[n++] = -1;
     mu_layout_row(ctx, n, widths, 0);
-    if (mu_button(ctx, "up")) { char d[512]; snprintf(d, sizeof d, "%s", fb->dir); Parent(d); SetDir(fb, d); }
-    if (mu_button(ctx, "home")) {
+    if (UIIconButton(ctx, UI_ICON_UP, T(S_UP), false)) { char d[512]; snprintf(d, sizeof d, "%s", fb->dir); Parent(d); SetDir(fb, d); }
+    if (UIIconButton(ctx, UI_ICON_HOME, T(S_HOME), false)) {
         const char *h = getenv("USERPROFILE");
         if (!h) h = getenv("HOME");
         if (h && DirectoryExists(h)) SetDir(fb, h);
@@ -206,14 +207,17 @@ bool FbUpdate(FileBrowser *fb, mu_Context *ctx, char *out, size_t size) {
         char label[4] = { g_drives[i], ':', '\0' };
         if (mu_button(ctx, label)) { char d[4] = { g_drives[i], ':', '/', '\0' }; SetDir(fb, d); }
     }
+    /* 긴 경로는 끝부분만 (utf-8 글자 중간에서 자르지 않게) */
     size_t len = strlen(fb->dir);
-    mu_label(ctx, len > 34 ? fb->dir + len - 34 : fb->dir);
+    const char *tail = len > 34 ? fb->dir + len - 34 : fb->dir;
+    while ((*tail & 0xC0) == 0x80) tail++;
+    mu_label(ctx, tail);
 
     /* 목록: 폴더는 한 번 클릭으로 들어가고, 파일은 클릭 선택 / 더블클릭 확정 */
     mu_layout_row(ctx, 1, (int[]){ -1 }, -84);
     mu_begin_panel(ctx, "fblist");
     mu_layout_row(ctx, 1, (int[]){ -1 }, 0);
-    if (g_count == 0) mu_label(ctx, "(empty)");
+    if (g_count == 0) mu_label(ctx, T(S_EMPTY));
     for (int k = 0; k < g_count && fb->listed; k++) {
         int i = g_order[k];
         const char *p = fb->list.paths[i];
@@ -243,22 +247,24 @@ bool FbUpdate(FileBrowser *fb, mu_Context *ctx, char *out, size_t size) {
     mu_end_panel(ctx);
 
     if (!done && fb->open) {
-        mu_layout_row(ctx, 2, (int[]){ 60, -1 }, 0);
-        mu_label(ctx, "name");
+        mu_layout_row(ctx, 2, (int[]){ ctx->text_width(NULL, T(S_NAME), -1) + ctx->style->padding * 2 + 4, -1 }, 0);
+        mu_label(ctx, T(S_NAME));
         int res = UITextbox(ctx, fb->name, sizeof fb->name);
         if (res & MU_RES_CHANGE) fb->confirm = false;     /* 이름을 고치면 덮어쓰기 확인 해제 */
         if (res & MU_RES_SUBMIT) done = Submit(fb, out, size);
     }
     if (!done && fb->open) {
-        mu_layout_row(ctx, 3, (int[]){ 300, 150, -1 }, 0);
+        /* 알림 글 | 버튼 | 버튼 (버튼은 오른쪽 끝에 붙임) */
+        const int BW = 130;
+        mu_layout_row(ctx, 3, (int[]){ -(BW * 2 + ctx->style->spacing * 2 + 1), BW, -1 }, 0);
         if (fb->confirm) {
-            mu_label(ctx, fb->ext[0] ? "file exists. overwrite?" : "folder exists. overwrite?");
-            if (mu_button(ctx, "overwrite")) done = Submit(fb, out, size);
-            if (mu_button(ctx, "no")) fb->confirm = false;
+            mu_label(ctx, T(fb->ext[0] ? S_FILE_EXISTS : S_FOLDER_EXISTS));
+            if (mu_button(ctx, T(S_OVERWRITE))) done = Submit(fb, out, size);
+            if (mu_button(ctx, T(S_NO))) fb->confirm = false;
         } else {
             mu_label(ctx, "");
-            if (mu_button(ctx, !fb->ext[0] ? "ok" : fb->save ? "save" : "open")) done = Submit(fb, out, size);
-            if (mu_button(ctx, "cancel")) FbClose(fb);
+            if (mu_button(ctx, T(!fb->ext[0] ? S_OK : fb->save ? S_SAVE : S_OPEN))) done = Submit(fb, out, size);
+            if (mu_button(ctx, T(S_CANCEL))) FbClose(fb);
         }
     }
     UIEndWindow(ctx);

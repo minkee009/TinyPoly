@@ -75,6 +75,7 @@ File → **export...** を押すと書き出しウィンドウが開きます。
 - ドット風に角を丸めたウィンドウ、タイトルバー右の閉じるボタン、サイズ変更できるウィンドウは右下につまみ
 - 保存・エラーなどの通知は左下に少し表示されて消える
 - テキスト入力欄 — 点滅するキャレット、`←` `→` `Home` `End` で移動（`Shift` で選択）、ドラッグで選択、ダブルクリックで単語・トリプルクリックで全選択、`Ctrl+A/C/X/V`
+- **言語** — English、한국어、日本語、简体中文、繁體中文。上部バー右端の ⚙ ボタンで選ぶと保存され、次回もその言語で起動。日本語・韓国語・中国語のファイル名も正しく表示
 
 ### ドット絵カーソル
 ![カーソル](cursors.png)
@@ -204,7 +205,7 @@ cmake --build --preset release      # または debug
 - [ ] GIF / スプライトシートの書き出し
 - [ ] プロジェクトウィンドウのフォルダ
 - [x] 保存せずに閉じるときの警告
-- [ ] 日本語などラテン文字以外のファイル名表示（UI フォント）
+- [x] 日本語などラテン文字以外のファイル名表示（UI フォント）
 
 ---
 
@@ -218,5 +219,6 @@ TinyPoly は [MIT ライセンス](../LICENSE)で公開しています。
 |---|---|---|---|
 | [raylib](https://github.com/raysan5/raylib) 5.5 | ウィンドウ、入力、描画 | zlib | ビルド時に CMake が取得 |
 | [microui](https://github.com/rxi/microui) 2.02 | UI | MIT | `src/microui/` に無改変で同梱 |
+| [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font) (10px) | 5 言語の UI 文字 | SIL OFL 1.1 | 変換して "TinyPoly Pixel 10" に改名し `assets/fonts/` に同梱 |
 
 各ライブラリの著作権表示は [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) にあります。

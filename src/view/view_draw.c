@@ -1,4 +1,5 @@
 #include "view/view.h"
+#include "ui/font.h"
 #include "core/texture.h"
 #include <raymath.h>
 #include <rlgl.h>
@@ -11,7 +12,7 @@ static const Color AXIS_COLOR[3] = {
 static const Color SEL_COLOR = { 255, 200, 60, 255 };
 static const Color ACTIVE_EDGE_COLOR = { 255, 255, 255, 200 };   /* 활성 메쉬 모서리 */
 static const Color HOVER_COLOR = { 120, 230, 255, 255 };   /* 누르면 고를 대상 */
-static const char *VIEW_NAMES[VIEW_COUNT] = { "top", "3d", "front", "side" };
+static const StrId VIEW_NAMES[VIEW_COUNT] = { S_VIEW_TOP, S_VIEW_3D, S_VIEW_FRONT, S_VIEW_SIDE };
 
 static int LightLevel(Vector3 n) {
     const Vector3 L = { 0.43f, 0.86f, 0.26f };
@@ -249,8 +250,7 @@ void ViewDraw(App *a, Viewport *vp) {
 
     DrawTexturePro(vp->rt.texture, (Rectangle){ 0, 0, (float)vp->rtw, (float)-vp->rth }, vp->rect,
                    (Vector2){ 0, 0 }, 0.0f, WHITE);
-    DrawTextEx(GetFontDefault(), VIEW_NAMES[vp->kind], (Vector2){ vp->rect.x + 6, vp->rect.y + 4 }, 20, 2,
-               ColorAlpha(WHITE, 0.7f));
+    FontDraw(T(VIEW_NAMES[vp->kind]), (Vector2){ vp->rect.x + 6, vp->rect.y + 4 }, ColorAlpha(WHITE, 0.7f));
     bool hover = CheckCollisionPointRec(GetMousePosition(), vp->rect);
     DrawRectangleLinesEx(vp->rect, 1, hover ? (Color){ 120, 116, 150, 255 } : (Color){ 50, 48, 66, 255 });
 

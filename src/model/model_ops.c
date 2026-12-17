@@ -4,7 +4,7 @@
 
 void ModelAddPrim(App *a, int kind) {
     Scene *s = &a->scene;
-    if (s->count >= MAX_OBJECTS) { AppMsg(a, "too many meshes"); return; }
+    if (s->count >= MAX_OBJECTS) { AppMsg(a, "%s", T(S_MSG_TOO_MANY)); return; }
     AppMark(a);
     char name[32];
     snprintf(name, sizeof name, "%s%d", PRIM_NAMES[kind], s->count + 1);
@@ -16,7 +16,7 @@ void ModelAddPrim(App *a, int kind) {
 
 void ModelExtrude(App *a) {
     Object *o = AppActive(a);
-    if (!o || !ObjCountSelected(o, true)) { AppMsg(a, "extrude: select faces in the 3d view"); return; }
+    if (!o || !ObjCountSelected(o, true)) { AppMsg(a, "%s", T(S_MSG_EXTRUDE_NEED)); return; }
     AppMark(a);
     ObjExtrudeSelectedFaces(o, a->grid, SceneUVScale(&a->scene));
 }
@@ -43,12 +43,12 @@ void ModelDeleteMesh(App *a) {
     snprintf(name, sizeof name, "%s", a->scene.objs[a->scene.active].name);
     AppMark(a);
     SceneDelete(&a->scene, a->scene.active);
-    AppMsg(a, "deleted %s (ctrl+z to undo)", name);
+    AppMsg(a, T(S_MSG_DELETED), name);
 }
 
 void ModelMerge(App *a) {
     Object *o = AppActive(a);
-    if (!o || ObjCountSelected(o, false) < 2) { AppMsg(a, "merge: select 2+ vertices"); return; }
+    if (!o || ObjCountSelected(o, false) < 2) { AppMsg(a, "%s", T(S_MERGE_NEED)); return; }
     AppMark(a);
     ObjMergeSelectedVerts(o);
 }
@@ -76,21 +76,21 @@ void ModelClone(App *a) {
     ObjClearSelection(o);
     s->count++;
     AppSelectMesh(a, s->count - 1);
-    AppMsg(a, "cloned %s", o->name);
+    AppMsg(a, T(S_MSG_CLONED), o->name);
 }
 
 /* 활성 메쉬의 원점(회전·크기 기준점)을 정점들의 가운데로 */
 void ModelCenterOrigin(App *a) {
     Object *o = AppActive(a);
-    if (!o || !o->nverts) { AppMsg(a, "center origin: no mesh selected"); return; }
+    if (!o || !o->nverts) { AppMsg(a, "%s", T(S_MSG_CENTER_NONE)); return; }
     Vector3 mn = { 1e9f, 1e9f, 1e9f }, mx = { -1e9f, -1e9f, -1e9f };
     for (int i = 0; i < o->nverts; i++) { mn = Vector3Min(mn, o->verts[i].p); mx = Vector3Max(mx, o->verts[i].p); }
     Vector3 c = Vector3Scale(Vector3Add(mn, mx), 0.5f);
-    if (Vector3Distance(c, o->origin) < 1e-4f) { AppMsg(a, "origin already centered"); return; }
+    if (Vector3Distance(c, o->origin) < 1e-4f) { AppMsg(a, "%s", T(S_MSG_ALREADY_CENTERED)); return; }
     AppMark(a);
     o = AppActive(a);
     o->origin = c;
-    AppMsg(a, "origin centered (%g, %g, %g)", c.x, c.y, c.z);
+    AppMsg(a, T(S_MSG_CENTERED), c.x, c.y, c.z);
 }
 
 void ModelCopy(App *a) {
@@ -100,7 +100,7 @@ void ModelCopy(App *a) {
     ObjCopy(&a->clipboard, o);
     ObjClearSelection(&a->clipboard);
     a->has_clipboard = true;
-    AppMsg(a, "copied %s", o->name);
+    AppMsg(a, T(S_MSG_COPIED), o->name);
 }
 
 void ModelPaste(App *a) {

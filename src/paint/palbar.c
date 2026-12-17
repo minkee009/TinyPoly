@@ -1,6 +1,7 @@
 #include "paint/palbar.h"
 #include "paint/texview.h"
 #include "ui/ui.h"
+#include "ui/font.h"
 #include <raymath.h>
 
 #define SWATCH 22
@@ -10,10 +11,18 @@ static Rectangle PalBarRect(const App *a) {
     return (Rectangle){ c.x, c.y + c.height - PALETTE_BAR_H, c.width, PALETTE_BAR_H };
 }
 
+/* 오른쪽 끝 "색 (P)" 버튼: 폭은 글자에 맞춤 (언어마다 다름) */
+static Rectangle ColorButtonRect(const App *a, const char *label) {
+    Rectangle r = PalBarRect(a);
+    float bw = FontMeasure(label).x + 20;
+    if (bw < 96) bw = 96;
+    return (Rectangle){ r.x + r.width - bw - 8, r.y + 14, bw, 32 };
+}
+
 /* 팔레트 칸 배치: [투명][팔레트 0..n-1][+] 를 두 줄로, 넘치면 pal_scroll 줄부터 */
 static int PalCols(const App *a) {
     Rectangle r = PalBarRect(a);
-    int cols = (int)((r.width - 80 - 110) / SWATCH);
+    int cols = (int)((r.width - 80 - ColorButtonRect(a, TK(S_COLOR, "P")).width - 14) / SWATCH);
     return cols < 4 ? 4 : cols;
 }
 
@@ -82,7 +91,7 @@ void PalBarDraw(App *a) {
         Rectangle cell = PalCell(a, s);
         if (s == slots - 1) {
             DrawRectangleLinesEx(cell, 1, (Color){ 120, 116, 150, 255 });
-            DrawTextEx(GetFontDefault(), "+", (Vector2){ cell.x + 5, cell.y }, 20, 2, WHITE);
+            FontDraw("+", (Vector2){ cell.x + (int)((cell.width - FontTextWidth("+", 1)) / 2), cell.y + (int)((cell.height - FontLineHeight()) / 2) }, WHITE);
             continue;
         }
         Color c = s == 0 ? BLANK : a->scene.palette[s - 1];
@@ -91,6 +100,7 @@ void PalBarDraw(App *a) {
     }
     EndScissorMode();
 
-    if (UIButtonRect((Rectangle){ r.x + r.width - 104, r.y + 14, 96, 32 }, "color (P)", a->show_color, a->ui_hover))
+    const char *label = TK(S_COLOR, "P");
+    if (UIButtonRect(ColorButtonRect(a, label), label, a->show_color, a->ui_hover))
         a->show_color = !a->show_color;
 }

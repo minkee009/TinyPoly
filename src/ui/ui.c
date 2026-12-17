@@ -1,4 +1,7 @@
 #include "ui/ui.h"
+#include "ui/ui_icons.h"
+#include "ui/font.h"
+#include "ui/i18n.h"
 #include "core/texture.h"
 #include <raylib.h>
 #include <ctype.h>
@@ -6,23 +9,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-static float FontSize(void) {
-    return (float)(GetFontDefault().baseSize * UI_FONT_SCALE);
-}
-
 static int TextWidth(mu_Font font, const char *text, int len) {
     (void)font;
-    char buf[1024];
-    if (len < 0) len = (int)strlen(text);
-    if (len >= (int)sizeof buf) len = (int)sizeof buf - 1;
-    memcpy(buf, text, (size_t)len);
-    buf[len] = '\0';
-    return (int)MeasureTextEx(GetFontDefault(), buf, FontSize(), (float)UI_FONT_SCALE).x;
+    return FontTextWidth(text, len);
 }
 
 static int TextHeight(mu_Font font) {
     (void)font;
-    return (int)FontSize();
+    return FontLineHeight();
 }
 
 static Color ToColor(mu_Color c) {
@@ -122,6 +116,7 @@ void UIEndWindow(mu_Context *ctx) {
 }
 
 void UIInit(mu_Context *ctx) {
+    FontInit();
     mu_init(ctx);
     ctx->text_width = TextWidth;
     ctx->text_height = TextHeight;
@@ -135,433 +130,17 @@ void UIInit(mu_Context *ctx) {
     ctx->style->colors[MU_COLOR_BUTTONFOCUS] = (mu_Color){ 110, 104, 140, 255 };
 }
 
-/* ---- 도트 아이콘: X는 글자색, A는 강조색(노랑), 나머지는 투명 ---- */
+void UIShutdown(void) {
+    FontShutdown();
+}
 
-static const char *ICON_ART[UI_ICON_END - UI_ICON_FOLDER][10] = {
-    [UI_ICON_FOLDER - UI_ICON_FOLDER] = {
-        "XXXX.....",
-        "X..XXXXXX",
-        "X.......X",
-        "XXXXXXXXX",
-        "X.......X",
-        "X.......X",
-        "X.......X",
-        "XXXXXXXXX",
-    },
-    [UI_ICON_CUBE - UI_ICON_FOLDER] = {
-        "....X....",
-        "..XX.XX..",
-        "XX.....XX",
-        "X.XX.XX.X",
-        "X...X...X",
-        "X...X...X",
-        "X...X...X",
-        ".XX.X.XX.",
-        "...XXX...",
-    },
-    [UI_ICON_BRUSH - UI_ICON_FOLDER] = {
-        ".......XX",
-        "......XXX",
-        ".....XXX.",
-        "....XXX..",
-        "...XXX...",
-        "..AXX....",
-        ".AAA.....",
-        "AAAA.....",
-        "AAA......",
-    },
-    [UI_ICON_PLUS - UI_ICON_FOLDER] = {
-        "...XXX...",
-        "...XXX...",
-        "...XXX...",
-        "XXXXXXXXX",
-        "XXXXXXXXX",
-        "XXXXXXXXX",
-        "...XXX...",
-        "...XXX...",
-        "...XXX...",
-    },
-    [UI_ICON_UNDO - UI_ICON_FOLDER] = {
-        "..X......",
-        ".XX......",
-        "XXXXXXX..",
-        ".XX....X.",
-        "..X.....X",
-        "........X",
-        "........X",
-        ".......X.",
-        "...XXXX..",
-    },
-    [UI_ICON_REDO - UI_ICON_FOLDER] = {
-        "......X..",
-        "......XX.",
-        "..XXXXXXX",
-        ".X....XX.",
-        "X.....X..",
-        "X........",
-        "X........",
-        ".X.......",
-        "..XXXX...",
-    },
-    [UI_ICON_LIST - UI_ICON_FOLDER] = {
-        "AA.XXXXXX",
-        "AA.XXXXXX",
-        ".........",
-        "AA.XXXXXX",
-        "AA.XXXXXX",
-        ".........",
-        "AA.XXXXXX",
-        "AA.XXXXXX",
-    },
-    [UI_ICON_RENDER_TEX - UI_ICON_FOLDER] = {
-        "XX..XX..",
-        "XX..XX..",
-        "..XX..XX",
-        "..XX..XX",
-        "XX..XX..",
-        "XX..XX..",
-        "..XX..XX",
-        "..XX..XX",
-    },
-    [UI_ICON_RENDER_COLOR - UI_ICON_FOLDER] = {
-        "XXXXXXXX",
-        "XAAAAAAX",
-        "XAAAAAAX",
-        "XAAAAAAX",
-        "XAAAAAAX",
-        "XAAAAAAX",
-        "XAAAAAAX",
-        "XXXXXXXX",
-    },
-    [UI_ICON_RENDER_WIRE - UI_ICON_FOLDER] = {
-        "XXXXXXXX",
-        "XX.....X",
-        "X.X....X",
-        "X..X...X",
-        "X...X..X",
-        "X....X.X",
-        "X.....XX",
-        "XXXXXXXX",
-    },
-    /* 반쯤 그늘진 공 */
-    [UI_ICON_SHADE - UI_ICON_FOLDER] = {
-        "..XXXXX..",
-        ".X..XXXX.",
-        "X...XXXXX",
-        "X...XXXXX",
-        "X...XXXXX",
-        "X...XXXXX",
-        "X...XXXXX",
-        ".X..XXXX.",
-        "..XXXXX..",
-    },
-    [UI_ICON_EYE - UI_ICON_FOLDER] = {
-        "..XXXXX..",
-        ".X.....X.",
-        "X..XXX..X",
-        "X..XAX..X",
-        "X..XXX..X",
-        ".X.....X.",
-        "..XXXXX..",
-    },
-    [UI_ICON_EYE_OFF - UI_ICON_FOLDER] = {
-        ".........",
-        ".........",
-        "X.......X",
-        ".X.....X.",
-        "..XXXXX..",
-        ".X..X..X.",
-        ".........",
-    },
-    [UI_ICON_LOCK - UI_ICON_FOLDER] = {
-        "..XXXX..",
-        ".X....X.",
-        ".X....X.",
-        "XXXXXXXX",
-        "X......X",
-        "X..AA..X",
-        "X..AA..X",
-        "X......X",
-        "XXXXXXXX",
-    },
-    [UI_ICON_UNLOCK - UI_ICON_FOLDER] = {
-        "..XXXX..",
-        ".X....X.",
-        ".X......",
-        "XXXXXXXX",
-        "X......X",
-        "X......X",
-        "X......X",
-        "X......X",
-        "XXXXXXXX",
-    },
-    [UI_ICON_CLONE - UI_ICON_FOLDER] = {
-        "XXXXX....",
-        "X...X....",
-        "X..XXXXXX",
-        "X..X....X",
-        "XXXX.A..X",
-        "...X.A..X",
-        "...XAAA.X",
-        "...X....X",
-        "...XXXXXX",
-    },
-    [UI_ICON_TRASH - UI_ICON_FOLDER] = {
-        "...XXX...",
-        "XXXXXXXXX",
-        ".X.....X.",
-        ".X.X.X.X.",
-        ".X.X.X.X.",
-        ".X.X.X.X.",
-        ".X.X.X.X.",
-        ".X.....X.",
-        "..XXXXX..",
-    },
-    [UI_ICON_CLOSE - UI_ICON_FOLDER] = {
-        "X.....X",
-        ".X...X.",
-        "..X.X..",
-        "...X...",
-        "..X.X..",
-        ".X...X.",
-        "X.....X",
-    },
-    [UI_ICON_EXTRUDE - UI_ICON_FOLDER] = {
-        "....A....",
-        "...AAA...",
-        "..A.A.A..",
-        "....A....",
-        "XXXXXXXXX",
-        "X.......X",
-        "X.......X",
-        "XXXXXXXXX",
-    },
-    [UI_ICON_DEL_FACE - UI_ICON_FOLDER] = {
-        "XXXXXXXXX",
-        "X.......X",
-        "X.A...A.X",
-        "X..A.A..X",
-        "X...A...X",
-        "X..A.A..X",
-        "X.A...A.X",
-        "X.......X",
-        "XXXXXXXXX",
-    },
-    /* 더 보기: 점 세 개 */
-    [UI_ICON_MORE - UI_ICON_FOLDER] = {
-        "XX..XX..XX",
-        "XX..XX..XX",
-    },
-    /* 원점을 가운데로: 네 모서리 안의 십자 */
-    [UI_ICON_CENTER - UI_ICON_FOLDER] = {
-        "XX.....XX",
-        "X.......X",
-        "....A....",
-        "....A....",
-        "..AAAAA..",
-        "....A....",
-        "....A....",
-        "X.......X",
-        "XX.....XX",
-    },
-    /* 정점 둘이 하나로 */
-    [UI_ICON_MERGE - UI_ICON_FOLDER] = {
-        "XX.....XX",
-        "XX.....XX",
-        "..X...X..",
-        "...X.X...",
-        "....X....",
-        "...AAA...",
-        "...AAA...",
-        "...AAA...",
-    },
-    /* 격자 위에 붙은 정점 */
-    [UI_ICON_SNAP - UI_ICON_FOLDER] = {
-        "X...X...X",
-        ".........",
-        ".........",
-        "...AAA...",
-        "X..AXA..X",
-        "...AAA...",
-        ".........",
-        ".........",
-        "X...X...X",
-    },
-    [UI_ICON_DEL_VERT - UI_ICON_FOLDER] = {
-        "......A.A",
-        ".......A.",
-        "......A.A",
-        ".........",
-        "..XXX....",
-        "..XXX....",
-        "..XXX....",
-    },
-    [UI_ICON_UV - UI_ICON_FOLDER] = {
-        "AA.....AA",
-        "AAXXXXXAA",
-        ".X.....X.",
-        ".X.....X.",
-        ".X.....X.",
-        ".X.....X.",
-        ".X.....X.",
-        "AAXXXXXAA",
-        "AA.....AA",
-    },
-    [UI_ICON_PEN - UI_ICON_FOLDER] = {
-        ".......X.",
-        "......XAX",
-        ".....X.X.",
-        "....X.X..",
-        "...X.X...",
-        "..X.X....",
-        ".XXX.....",
-        ".XX......",
-        "X........",
-    },
-    [UI_ICON_PICK - UI_ICON_FOLDER] = {
-        ".......XX",
-        "......XXX",
-        ".....XXX.",
-        "....X.X..",
-        "...X.X...",
-        "..X.X....",
-        ".AAX.....",
-        ".AA......",
-        "X........",
-    },
-    [UI_ICON_FILL - UI_ICON_FOLDER] = {
-        "...X.....",
-        "..X.X....",
-        ".X...X...",
-        "X.....X..",
-        ".X...XXA.",
-        "..X.X..AA",
-        "...X...AA",
-        ".......A.",
-    },
-    [UI_ICON_LINE - UI_ICON_FOLDER] = {
-        "........X",
-        ".......X.",
-        "......X..",
-        ".....X...",
-        "....X....",
-        "...X.....",
-        "..X......",
-        ".X.......",
-        "X........",
-    },
-    [UI_ICON_RECT - UI_ICON_FOLDER] = {
-        "XXXXXXXXX",
-        "X.......X",
-        "X.......X",
-        "X.......X",
-        "X.......X",
-        "X.......X",
-        "XXXXXXXXX",
-    },
-    [UI_ICON_RECT_FILL - UI_ICON_FOLDER] = {
-        "XXXXXXXXX",
-        "XAAAAAAAX",
-        "XAAAAAAAX",
-        "XAAAAAAAX",
-        "XAAAAAAAX",
-        "XAAAAAAAX",
-        "XXXXXXXXX",
-    },
-    [UI_ICON_CIRCLE - UI_ICON_FOLDER] = {
-        "..XXXXX..",
-        ".X.....X.",
-        "X.......X",
-        "X.......X",
-        "X.......X",
-        ".X.....X.",
-        "..XXXXX..",
-    },
-    [UI_ICON_CIRCLE_FILL - UI_ICON_FOLDER] = {
-        "..XXXXX..",
-        ".XAAAAAX.",
-        "XAAAAAAAX",
-        "XAAAAAAAX",
-        "XAAAAAAAX",
-        ".XAAAAAX.",
-        "..XXXXX..",
-    },
-    /* 점선 사각형 (영역 선택) */
-    [UI_ICON_SELECT - UI_ICON_FOLDER] = {
-        "XX.XXX.XX",
-        "X.......X",
-        ".........",
-        "X.......X",
-        "X.......X",
-        ".........",
-        "X.......X",
-        "XX.XXX.XX",
-    },
-    [UI_ICON_GRID - UI_ICON_FOLDER] = {
-        "XXXXXXXXXX",
-        "X..X..X..X",
-        "X..X..X..X",
-        "XXXXXXXXXX",
-        "X..X..X..X",
-        "X..X..X..X",
-        "XXXXXXXXXX",
-        "X..X..X..X",
-        "X..X..X..X",
-        "XXXXXXXXXX",
-    },
-    [UI_ICON_ZOOM_OUT - UI_ICON_FOLDER] = {
-        ".XXXXX...",
-        "X.....X..",
-        "X.....X..",
-        "X.AAA.X..",
-        "X.....X..",
-        "X.....X..",
-        ".XXXXXX..",
-        "......XX.",
-        ".......XX",
-    },
-    [UI_ICON_ZOOM_IN - UI_ICON_FOLDER] = {
-        ".XXXXX...",
-        "X.....X..",
-        "X..A..X..",
-        "X.AAA.X..",
-        "X..A..X..",
-        "X.....X..",
-        ".XXXXXX..",
-        "......XX.",
-        ".......XX",
-    },
-    /* 화면에 맞춤: 네 모서리 */
-    [UI_ICON_FIT - UI_ICON_FOLDER] = {
-        "XXX...XXX",
-        "X.......X",
-        "X.......X",
-        ".........",
-        ".........",
-        ".........",
-        "X.......X",
-        "X.......X",
-        "XXX...XXX",
-    },
-};
-
-static void DrawPixelIcon(int id, mu_Rect rect, Color c) {
-    const char *const *rows = ICON_ART[id - UI_ICON_FOLDER];
-    const int s = UI_FONT_SCALE;
-    const Color accent = { 255, 200, 60, c.a };   /* 흐린 버튼이면 강조색도 같이 흐리게 */
-    int w = 0, h = 0;
-    while (h < 10 && rows[h]) {
-        int len = (int)strlen(rows[h]);
-        if (len > w) w = len;
-        h++;
-    }
-    int ox = rect.x + (rect.w - w * s) / 2, oy = rect.y + (rect.h - h * s) / 2;
-    for (int y = 0; y < h; y++)
-        for (int x = 0; rows[y][x]; x++) {
-            char ch = rows[y][x];
-            if (ch == 'X') DrawRectangle(ox + x * s, oy + y * s, s, s, c);
-            else if (ch == 'A') DrawRectangle(ox + x * s, oy + y * s, s, s, accent);
-        }
+void UISetLanguage(Lang l) {
+    I18nSetLang(l);
+    FontSetVariant(LangFontVariant(l));
+    /* 이 언어의 글자와 언어 이름들을 미리 준비: 메뉴나 툴팁을 처음 열 때 글자가 늦게 생기지 않게 */
+    for (int id = 0; id < S_COUNT; id++) FontRequire(T((StrId)id));
+    for (int i = 0; i < LANG_COUNT; i++) FontRequire(LangName((Lang)i));
+    FontUpdate();
 }
 
 /* 색 선택 창의 그라데이션들 (microui 아이콘 명령을 빌려 그리는 순서를 지킴) */
@@ -598,7 +177,7 @@ static void DrawGfx(int id, mu_Rect r, Color c) {
 
 static void DrawIcon(int id, mu_Rect rect, mu_Color mc) {
     if (id >= UI_ICON_FOLDER && id < UI_ICON_END) {
-        DrawPixelIcon(id, rect, ToColor(mc));
+        UIDrawPixelIcon(id, rect, ToColor(mc));
         return;
     }
     if (id >= UI_GFX_SV && id <= UI_GFX_SWATCH) {
@@ -616,7 +195,7 @@ static void DrawIcon(int id, mu_Rect rect, mu_Color mc) {
     case MU_ICON_CLOSE:   /* 창 제목줄의 X: 도트 아이콘, 올려두면 강조색 */
         if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ rect.x, rect.y, rect.w, rect.h }))
             c = (Color){ 255, 200, 60, 255 };
-        DrawPixelIcon(UI_ICON_CLOSE, rect, c);
+        UIDrawPixelIcon(UI_ICON_CLOSE, rect, c);
         break;
     case MU_ICON_CHECK:
         DrawRectangle((int)(cx - h), (int)(cy - h), (int)(h * 2), (int)(h * 2), c);
@@ -643,9 +222,8 @@ void UIRender(mu_Context *ctx) {
             break;
         }
         case MU_COMMAND_TEXT:
-            DrawTextEx(GetFontDefault(), cmd->text.str,
-                       (Vector2){ (float)cmd->text.pos.x, (float)cmd->text.pos.y },
-                       FontSize(), (float)UI_FONT_SCALE, ToColor(cmd->text.color));
+            FontDraw(cmd->text.str, (Vector2){ (float)cmd->text.pos.x, (float)cmd->text.pos.y },
+                     ToColor(cmd->text.color));
             break;
         case MU_COMMAND_ICON:
             DrawIcon(cmd->icon.id, cmd->icon.rect, cmd->icon.color);
@@ -954,7 +532,7 @@ int UITextbox(mu_Context *ctx, char *buf, int bufsz) {
 
 /* ---- 아이콘 버튼 + 툴팁 ---- */
 
-static const char *g_tip;
+static char g_tip[256];      /* 복사해 둠: TK()처럼 돌려 쓰는 버퍼에서 온 글자도 있으므로 */
 static mu_Id g_tip_id;
 static double g_tip_since;
 static bool g_tip_seen;
@@ -966,7 +544,7 @@ static void TrackTip(mu_Context *ctx, mu_Id id, const char *tip) {
         g_tip_id = id;
         g_tip_since = GetTime();
     }
-    g_tip = tip;
+    snprintf(g_tip, sizeof g_tip, "%s", tip);
     g_tip_seen = true;
 }
 
@@ -1041,8 +619,7 @@ void UITooltipDraw(void) {
     if (!g_tip_seen) { g_tip_id = 0; return; }
     if (GetTime() - g_tip_since < 0.35) return;
 
-    Font f = GetFontDefault();
-    Vector2 ts = MeasureTextEx(f, g_tip, FontSize(), (float)UI_FONT_SCALE);
+    Vector2 ts = FontMeasure(g_tip);
     Vector2 m = GetMousePosition();
     float w = ts.x + 12, h = ts.y + 8;
     float x = m.x + 14, y = m.y + 22;
@@ -1051,7 +628,7 @@ void UITooltipDraw(void) {
     if (y + h > GetScreenHeight()) y = m.y - h - 6;
     FillRound((Rectangle){ x - PX, y - PX, w + PX * 2, h + PX * 2 }, (Color){ 255, 200, 60, 255 }, 2);
     FillRound((Rectangle){ x, y, w, h }, (Color){ 20, 18, 28, 255 }, 1);
-    DrawTextEx(f, g_tip, (Vector2){ x + 6, y + 4 }, FontSize(), (float)UI_FONT_SCALE, (Color){ 240, 236, 228, 255 });
+    FontDraw(g_tip, (Vector2){ x + 6, y + 4 }, (Color){ 240, 236, 228, 255 });
 }
 
 /* ---- raylib로 직접 그리는 버튼 (텍스처 모드 도구줄 등) ---- */
@@ -1061,7 +638,7 @@ bool UIIconButtonRect(Rectangle r, int icon, const char *tip, bool active, bool 
     bool hover = !blocked && CheckCollisionPointRec(m, r);
     Color bg = active ? (Color){ 120, 104, 60, 255 } : hover ? (Color){ 84, 80, 108, 255 } : (Color){ 52, 50, 68, 255 };
     UIFillRound(r, bg);
-    DrawPixelIcon(icon, (mu_Rect){ (int)r.x, (int)r.y, (int)r.width, (int)r.height }, (Color){ 230, 230, 230, 255 });
+    UIDrawPixelIcon(icon, (mu_Rect){ (int)r.x, (int)r.y, (int)r.width, (int)r.height }, (Color){ 230, 230, 230, 255 });
     if (tip && hover) {
         /* microui id와 겹치지 않게 위치로 만든 id */
         mu_Id id = 0x80000000u ^ ((mu_Id)r.x << 12) ^ (mu_Id)r.y;
@@ -1069,7 +646,7 @@ bool UIIconButtonRect(Rectangle r, int icon, const char *tip, bool active, bool 
             g_tip_id = id;
             g_tip_since = GetTime();
         }
-        g_tip = tip;
+        snprintf(g_tip, sizeof g_tip, "%s", tip);
         g_tip_seen = true;
     }
     return hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
@@ -1080,9 +657,8 @@ bool UIButtonRect(Rectangle r, const char *label, bool active, bool blocked) {
     bool hover = !blocked && CheckCollisionPointRec(m, r);
     Color bg = active ? (Color){ 120, 104, 60, 255 } : hover ? (Color){ 84, 80, 108, 255 } : (Color){ 52, 50, 68, 255 };
     UIFillRound(r, bg);
-    Vector2 ts = MeasureTextEx(GetFontDefault(), label, FontSize(), (float)UI_FONT_SCALE);
-    DrawTextEx(GetFontDefault(), label, (Vector2){ r.x + (r.width - ts.x) / 2, r.y + (r.height - ts.y) / 2 },
-               FontSize(), (float)UI_FONT_SCALE, WHITE);
+    Vector2 ts = FontMeasure(label);
+    FontDraw(label, (Vector2){ r.x + (int)((r.width - ts.x) / 2), r.y + (int)((r.height - ts.y) / 2) }, WHITE);
     return hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 }
 

@@ -4,8 +4,9 @@
 #include <raylib.h>
 #include <microui/microui.h>
 #include <stdbool.h>
+#include "ui/i18n.h"
 
-#define UI_FONT_SCALE 2   /* raylib 기본 폰트(10px)를 정수 배율로 키워 도트 느낌 유지 */
+#define UI_FONT_SCALE 2   /* 도트 한 칸의 화면 픽셀 (아이콘, 둥근 모서리, 글꼴 FONT_SCALE과 같음) */
 
 /* 도트 아이콘. microui 기본 아이콘 번호 다음부터 */
 enum {
@@ -19,6 +20,8 @@ enum {
     /* 텍스처 도구줄 */
     UI_ICON_UV, UI_ICON_PEN, UI_ICON_PICK, UI_ICON_FILL, UI_ICON_LINE, UI_ICON_RECT, UI_ICON_RECT_FILL,
     UI_ICON_CIRCLE, UI_ICON_CIRCLE_FILL, UI_ICON_SELECT, UI_ICON_GRID, UI_ICON_ZOOM_OUT, UI_ICON_ZOOM_IN, UI_ICON_FIT,
+    /* 설정, 파일 창 */
+    UI_ICON_GEAR, UI_ICON_GLOBE, UI_ICON_UP, UI_ICON_HOME,
     UI_ICON_END,
     /* 아이콘 명령으로 그리는 그림 (색 선택 창) */
     UI_GFX_SV = UI_ICON_END, UI_GFX_HUE, UI_GFX_ALPHA, UI_GFX_SWATCH,
@@ -27,7 +30,10 @@ enum {
 /* microui에 없는 키 (MU_KEY_* 다음 비트) */
 enum { UI_KEY_LEFT = 1 << 5, UI_KEY_RIGHT = 1 << 6, UI_KEY_HOME = 1 << 7, UI_KEY_END = 1 << 8, UI_KEY_DELETE = 1 << 9 };
 
-void UIInit(mu_Context *ctx);
+void UIInit(mu_Context *ctx);      /* 창을 연 뒤. 글꼴도 읽음 */
+void UIShutdown(void);
+/* UI 언어를 바꾸고 그 언어의 글자 모양과 글자를 준비 (그리는 중에는 부르지 말 것) */
+void UISetLanguage(Lang l);
 void UIInput(mu_Context *ctx);
 void UIRender(mu_Context *ctx);
 

@@ -5,8 +5,10 @@
 #include "model/model.h"
 #include "paint/paint.h"
 #include "ui/panels.h"
+#include "ui/panel_settings.h"
 #include "app/project.h"
 #include "ui/ui.h"
+#include "ui/font.h"
 #include "view/view.h"
 #include <stdarg.h>
 #include <stdio.h>
@@ -39,12 +41,12 @@ static void AfterHistory(App *a) {
 
 void AppUndo(App *a) {
     if (UndoUndo(&a->scene)) AfterHistory(a);
-    else AppMsg(a, "nothing to undo");
+    else AppMsg(a, "%s", T(S_MSG_NO_UNDO));
 }
 
 void AppRedo(App *a) {
     if (UndoRedo(&a->scene)) AfterHistory(a);
-    else AppMsg(a, "nothing to redo");
+    else AppMsg(a, "%s", T(S_MSG_NO_REDO));
 }
 
 Object *AppActive(App *a) {
@@ -60,6 +62,27 @@ void AppSelectMesh(App *a, int i) {
 void AppOpenMenu(App *a, MenuKind m) {
     a->menu = m;
     a->open_menu = true;
+}
+
+/* ---- 언어 ---- */
+
+/* 저장한 언어가 있으면 그것, 없으면 시스템 언어 (Linux/macOS는 LANG 같은 환경 변수) */
+static Lang StartLanguage(const Settings *s) {
+    Lang l = LangFromCode(s->lang);
+    if (l != LANG_COUNT) return l;
+    const char *env[] = { "LC_ALL", "LC_MESSAGES", "LANG" };
+    for (int i = 0; i < 3; i++) {
+        const char *v = getenv(env[i]);
+        if (v && *v) return LangFromLocale(v);
+    }
+    return LANG_EN;
+}
+
+void AppSetLanguage(App *a, Lang l) {
+    if (l < 0 || l >= LANG_COUNT) return;
+    UISetLanguage(l);
+    snprintf(a->settings.lang, sizeof a->settings.lang, "%s", LangCode(l));
+    if (!SettingsSave(&a->settings)) TraceLog(LOG_WARNING, "SETTINGS: could not save %s", SettingsPath());
 }
 
 /* ---- 수명 ---- */
@@ -87,6 +110,8 @@ void AppInit(App *a) {
 
     a->ui = malloc(sizeof(mu_Context));
     UIInit(a->ui);
+    SettingsLoad(&a->settings);
+    UISetLanguage(StartLanguage(&a->settings));
     ViewInit(a);
 
     a->add_up = (Vector3){ 0, 1, 0 };
@@ -104,6 +129,7 @@ void AppShutdown(App *a) {
     free(a->paint.clip);
     free(a->paint.uv0);
     free(a->ui);
+    UIShutdown();
 }
 
 /* ---- 프레임 ---- */
@@ -133,6 +159,7 @@ static void BuildUI(App *a) {
     if (a->show_overview) PanelOverview(a);
     if (a->show_color) PanelColor(a);
     if (a->show_export) PanelExport(a);
+    if (a->show_settings) PanelSettings(a);
     MenuUpdate(a, bar_top);
     ProjectDialogUpdate(a);
     mu_end(ctx);
@@ -149,6 +176,7 @@ static void UpdateTitle(const App *a) {
 }
 
 void AppUpdate(App *a) {
+    FontUpdate();   /* 지난 프레임에 처음 나온 글자 (파일 이름 등)를 아틀라스에 */
     /* 직전 프레임 기준: 마우스가 UI 창 위인지, 메뉴가 열려 있었는지 */
     a->ui_hover = a->ui->next_hover_root != NULL;
     bool menu_was_open = a->menu != MENU_NONE;

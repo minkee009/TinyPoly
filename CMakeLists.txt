@@ -68,6 +68,10 @@ if(WIN32)
         COMMAND_EXPAND_LISTS)
 endif()
 
+# UI 글꼴 (assets/fonts): 실행 파일 옆 fonts/ 로 복사. 실행 중에는 그 폴더, 없으면 작업 폴더의 assets/fonts 를 찾음
+add_custom_command(TARGET TinyPoly POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts" "$<TARGET_FILE_DIR:TinyPoly>/fonts")
+
 add_custom_target(run
     COMMAND $<TARGET_FILE:TinyPoly>
     DEPENDS TinyPoly
