@@ -68,9 +68,17 @@ if(WIN32)
         COMMAND_EXPAND_LISTS)
 endif()
 
-# UI 글꼴 (assets/fonts): 실행 파일 옆 fonts/ 로 복사. 실행 중에는 그 폴더, 없으면 작업 폴더의 assets/fonts 를 찾음
-add_custom_command(TARGET TinyPoly POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts" "$<TARGET_FILE_DIR:TinyPoly>/fonts")
+# UI 글꼴 (assets/fonts): 글꼴과 OFL.txt를 C 배열로 바꿔 실행 파일 안에 넣음. 배포할 때 fonts 폴더가 필요 없음
+file(GLOB FONT_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts/*")
+set(FONT_DATA_C "${CMAKE_BINARY_DIR}/gen/font_data.c")
+add_custom_command(
+    OUTPUT "${FONT_DATA_C}"
+    COMMAND ${CMAKE_COMMAND} -DIN_DIR=${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts -DOUT=${FONT_DATA_C}
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/embed_files.cmake"
+    DEPENDS ${FONT_FILES} "${CMAKE_CURRENT_SOURCE_DIR}/cmake/embed_files.cmake"
+    COMMENT "Embedding UI fonts"
+    VERBATIM)
+target_sources(TinyPoly PRIVATE "${FONT_DATA_C}")
 
 add_custom_target(run
     COMMAND $<TARGET_FILE:TinyPoly>
