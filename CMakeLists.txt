@@ -122,6 +122,7 @@ add_custom_target(run
 #   Windows  TinyPoly.exe
 #   macOS    TinyPoly.app
 #   Linux    bin/TinyPoly, share/applications/tinypoly.desktop, share/icons/.../tinypoly.png
+#            (tar.gz에는 install.sh도 들어감)
 # 모든 OS에 LICENSE 와 글꼴 라이선스(OFL.txt)를 함께 넣음
 include(GNUInstallDirs)
 if(WIN32 OR APPLE)
@@ -133,6 +134,8 @@ else()
     install(FILES assets/icon.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps
             RENAME tinypoly.png COMPONENT app)
     set(DOC_DIR ${CMAKE_INSTALL_DATADIR}/doc/tinypoly)
+    # tar.gz 맨 위의 설치 스크립트. 묶음에만 넣고 --component app 설치에는 안 넣음
+    install(PROGRAMS assets/install.sh DESTINATION . COMPONENT pkg)
 endif()
 install(FILES LICENSE DESTINATION ${DOC_DIR} RENAME LICENSE.txt COMPONENT app)
 install(FILES assets/fonts/OFL.txt DESTINATION ${DOC_DIR} RENAME LICENSE-font.txt COMPONENT app)
@@ -144,7 +147,11 @@ set(CPACK_PACKAGE_VENDOR "TinyPoly")
 set(CPACK_PACKAGE_FILE_NAME "TinyPoly-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}")
 set(CPACK_PACKAGE_DIRECTORY "${CMAKE_BINARY_DIR}/dist")
 set(CPACK_STRIP_FILES ON)
-set(CPACK_COMPONENTS_ALL app)
+if(WIN32 OR APPLE)
+    set(CPACK_COMPONENTS_ALL app)
+else()
+    set(CPACK_COMPONENTS_ALL app pkg)
+endif()
 set(CPACK_ARCHIVE_COMPONENT_INSTALL ON)
 set(CPACK_COMPONENTS_GROUPING ALL_COMPONENTS_IN_ONE)
 set(CPACK_COMPONENT_INCLUDE_TOPLEVEL_DIRECTORY ON)

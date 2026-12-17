@@ -161,7 +161,17 @@ cmake --build --preset release      # 또는 debug
 ```sh
 cmake --build --preset release --target package
 ```
-`build/<OS>/dist/TinyPoly-<버전>-<OS>`가 생깁니다. Windows는 `.zip`, macOS는 `.dmg`, Linux는 `.tar.gz`. 안에는 프로그램과 `LICENSE.txt`, 글꼴 라이선스 `LICENSE-font.txt`가 들어 있고, Linux 묶음에는 `share/` 아래에 `.desktop` 파일과 아이콘도 있습니다.
+`build/<OS>/dist/TinyPoly-<버전>-<OS>`가 생깁니다. Windows는 `.zip`, macOS는 `.dmg`, Linux는 `.tar.gz`. 안에는 프로그램과 `LICENSE.txt`, 글꼴 라이선스 `LICENSE-font.txt`가 들어 있고, Linux 묶음에는 `share/` 아래에 `.desktop` 파일과 아이콘, 그리고 `install.sh`도 있습니다.
+
+#### Linux에 설치
+`.tar.gz`를 풀고 그 안의 `install.sh`를 실행합니다.
+```sh
+tar xzf TinyPoly-<버전>-Linux.tar.gz
+cd TinyPoly-<버전>-Linux
+./install.sh                 # ~/.local에 (sudo ./install.sh: /usr/local)
+./install.sh /opt/tinypoly   # 또는 다른 폴더에
+```
+그러면 앱 메뉴에 TinyPoly가 나타납니다. 스크립트가 메뉴 항목에 프로그램의 전체 경로를 적어 넣어서, `~/.local/bin`이 아직 `PATH`에 없어도 실행됩니다 (Debian은 다음 로그인 때 추가함). 지우려면 `./install.sh --uninstall`을 실행합니다. 폴더를 지정해 설치했다면 같은 폴더를 함께 적습니다.
 
 ### VS Code
 `.vscode` 설정이 들어 있어서 **F5**로 빌드 + 디버그 실행이 됩니다. **실행 및 디버그**에서 OS에 맞는 항목을 고르세요.
