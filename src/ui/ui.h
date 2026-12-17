@@ -19,6 +19,8 @@ enum {
     /* 텍스처 도구줄 */
     UI_ICON_UV, UI_ICON_PEN, UI_ICON_PICK, UI_ICON_FILL, UI_ICON_LINE, UI_ICON_RECT, UI_ICON_RECT_FILL,
     UI_ICON_CIRCLE, UI_ICON_CIRCLE_FILL, UI_ICON_SELECT, UI_ICON_GRID, UI_ICON_ZOOM_OUT, UI_ICON_ZOOM_IN, UI_ICON_FIT,
+    /* 저장 확인 창 */
+    UI_ICON_SAVE, UI_ICON_WARN,
     UI_ICON_END,
     /* 아이콘 명령으로 그리는 그림 (색 선택 창) */
     UI_GFX_SV = UI_ICON_END, UI_GFX_HUE, UI_GFX_ALPHA, UI_GFX_SWATCH,
@@ -41,6 +43,8 @@ void UIPopDisabled(mu_Context *ctx);
 void UITip(mu_Context *ctx, const char *tip);
 /* 색 칸이 들어간 버튼 (지금 색을 보여주고 누르면 고르기) */
 bool UISwatchButton(mu_Context *ctx, Color c, const char *tip, bool active);
+/* 왼쪽에 아이콘, 오른쪽에 글자가 있는 버튼. 글자를 못 읽어도 아이콘으로 알 수 있게 */
+bool UIIconLabelButton(mu_Context *ctx, int icon, const char *label);
 /* 켜진 상태를 강조색으로 보여주는 글자 버튼 */
 bool UIToggleButton(mu_Context *ctx, const char *label, bool active);
 

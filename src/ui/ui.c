@@ -543,6 +543,26 @@ static const char *ICON_ART[UI_ICON_END - UI_ICON_FOLDER][10] = {
         "X.......X",
         "XXX...XXX",
     },
+    [UI_ICON_SAVE - UI_ICON_FOLDER] = {
+        "XXXXXXXX.",
+        "X.AAAA.XX",
+        "X.AAAA..X",
+        "X.......X",
+        "X.XXXXX.X",
+        "X.X...X.X",
+        "X.X...X.X",
+        "XXXXXXXXX",
+    },
+    [UI_ICON_WARN - UI_ICON_FOLDER] = {
+        "....A....",
+        "...A.A...",
+        "...AXA...",
+        "..A.X.A..",
+        "..A.X.A..",
+        ".A.....A.",
+        ".A..X..A.",
+        "AAAAAAAAA",
+    },
 };
 
 static void DrawPixelIcon(int id, mu_Rect rect, Color c) {
@@ -1015,6 +1035,24 @@ bool UISwatchButton(mu_Context *ctx, Color c, const char *tip, bool active) {
     ctx->draw_frame(ctx, r, active ? MU_COLOR_BUTTONFOCUS : ctx->hover == id ? MU_COLOR_BUTTONHOVER : MU_COLOR_BUTTON);
     UISwatch(ctx, mu_rect(r.x + 7, r.y + 4, r.w - 14, r.h - 8), c);
     TrackTip(ctx, id, tip);
+    return clicked;
+}
+
+bool UIIconLabelButton(mu_Context *ctx, int icon, const char *label) {
+    mu_Id id = mu_get_id(ctx, label, (int)strlen(label));
+    mu_Rect r = mu_layout_next(ctx);
+    mu_update_control(ctx, id, r, 0);
+    bool clicked = ctx->mouse_pressed == MU_MOUSE_LEFT && ctx->focus == id;
+    mu_draw_control_frame(ctx, id, r, MU_COLOR_BUTTON, 0);
+    /* 아이콘 + 글자 묶음을 가운데로 */
+    int iw = 22, gap = 6, tw = ctx->text_width(ctx->style->font, label, -1);
+    int x = r.x + (r.w - iw - gap - tw) / 2;
+    mu_draw_icon(ctx, icon, mu_rect(x, r.y, iw, r.h), ctx->style->colors[MU_COLOR_TEXT]);
+    mu_push_clip_rect(ctx, r);
+    mu_draw_text(ctx, ctx->style->font, label, -1,
+                 mu_vec2(x + iw + gap, r.y + (r.h - ctx->text_height(ctx->style->font)) / 2),
+                 ctx->style->colors[MU_COLOR_TEXT]);
+    mu_pop_clip_rect(ctx);
     return clicked;
 }
 

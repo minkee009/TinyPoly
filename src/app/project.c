@@ -181,13 +181,16 @@ static void AskUpdate(App *a) {
     }
     mu_bring_to_front(ctx, mu_get_current_container(ctx));
 
+    /* 글자를 못 읽어도 알 수 있게 경고·버튼에 아이콘을 붙임 (다른 언어 대비) */
     char line[300];
     snprintf(line, sizeof line, "%s has unsaved changes.", GetFileName(a->path));
-    mu_layout_row(ctx, 1, (int[]){ -1 }, 0);
+    mu_layout_row(ctx, 2, (int[]){ 26, -1 }, 0);
+    mu_draw_icon(ctx, UI_ICON_WARN, mu_layout_next(ctx), ctx->style->colors[MU_COLOR_TEXT]);
     mu_label(ctx, line);
+    mu_layout_next(ctx);
     mu_label(ctx, PendingVerb());
     mu_layout_row(ctx, 3, (int[]){ 130, 150, -1 }, 0);
-    if (mu_button(ctx, "save")) {
+    if (UIIconLabelButton(ctx, UI_ICON_SAVE, "save")) {
         g_ask = false;
         if (a->has_path) {
             SaveTo(a, a->path);
@@ -198,8 +201,8 @@ static void AskUpdate(App *a) {
             ProjectSaveAs(a);
         }
     }
-    if (mu_button(ctx, "don't save")) { g_ask = false; RunPending(a); }
-    if (mu_button(ctx, "cancel")) { g_ask = false; g_pending = PENDING_NONE; }
+    if (UIIconLabelButton(ctx, UI_ICON_TRASH, "don't save")) { g_ask = false; RunPending(a); }
+    if (UIIconLabelButton(ctx, UI_ICON_CLOSE, "cancel")) { g_ask = false; g_pending = PENDING_NONE; }
     UIEndWindow(ctx);
 }
 
