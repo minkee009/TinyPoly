@@ -1,4 +1,9 @@
-"""src/app/icon.c의 도트 그림과 색으로 assets/icon.ico(Windows exe 아이콘)와 docs/icon.png를 만든다.
+"""src/app/icon.c의 도트 그림과 색으로 아이콘 파일들을 만든다.
+
+    assets/icon.ico   Windows exe 아이콘
+    assets/icon.icns  macOS 앱 번들 아이콘
+    assets/icon.png   Linux 바탕화면 아이콘 (256px)
+    docs/icon.png     README (128px)
 
     python tools/make_icon.py
 
@@ -82,6 +87,17 @@ def ico(images):
     return out + b''.join(data)
 
 
+def icns(px):
+    """PNG를 담는 macOS 아이콘. 종류 이름마다 픽셀 크기가 정해져 있다 (@2x는 두 배 크기)"""
+    kinds = [(b'icp4', 16), (b'icp5', 32), (b'icp6', 64), (b'ic07', 128), (b'ic08', 256),
+             (b'ic09', 512), (b'ic10', 1024), (b'ic11', 32), (b'ic12', 64), (b'ic13', 256), (b'ic14', 512)]
+    body = b''
+    for tag, size in kinds:
+        d = png(sized(px, size))
+        body += tag + struct.pack('>I', 8 + len(d)) + d
+    return b'icns' + struct.pack('>I', 8 + len(body)) + body
+
+
 def sized(px, size):
     n = len(px)
     while n > size:
@@ -94,6 +110,8 @@ def main():
     px = read_icon()
     (ROOT / 'assets').mkdir(exist_ok=True)
     (ROOT / 'assets' / 'icon.ico').write_bytes(ico([sized(px, s) for s in (16, 32, 64, 128, 256)]))
+    (ROOT / 'assets' / 'icon.icns').write_bytes(icns(px))
+    (ROOT / 'assets' / 'icon.png').write_bytes(png(sized(px, 256)))
     (ROOT / 'docs' / 'icon.png').write_bytes(png(sized(px, 128)))   # README
 
 

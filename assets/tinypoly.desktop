@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=TinyPoly
+Comment=Tiny low-poly modeler with pixel textures
+Exec=TinyPoly
+Icon=tinypoly
+Terminal=false
+Categories=Graphics;3DGraphics;

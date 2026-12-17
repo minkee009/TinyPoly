@@ -32,7 +32,7 @@
             "name": "Debug TinyPoly (macOS)",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/build/Darwin/bin/Debug/TinyPoly",
+            "program": "${workspaceFolder}/build/Darwin/bin/Debug/TinyPoly.app/Contents/MacOS/TinyPoly",
             "args": [],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",

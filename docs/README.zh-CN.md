@@ -9,7 +9,7 @@
 在四分视图中点击、拖动来制作网格，亲手绘制 128×128 的像素贴图（最大 1024×1024），<br>
 再导出为 OBJ / glTF / GLB。
 
-![version](https://img.shields.io/badge/version-0.6.0-f8c040)
+![version](https://img.shields.io/badge/version-0.6.1-f8c040)
 ![language](https://img.shields.io/badge/C23-raylib%205.5-3ca0fa)
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8474be)
 ![license](https://img.shields.io/badge/license-MIT-50d250)
@@ -155,7 +155,13 @@ cmake --preset default
 cmake --build --preset release      # 或 debug
 ```
 
-可执行文件位于 `build/<OS>/bin/Release/TinyPoly`（`<OS>` 为 `Windows`、`Darwin` 或 `Linux`）。
+程序位于 `build/<OS>/bin/Release/`（`<OS>` 为 `Windows`、`Darwin` 或 `Linux`）：Windows 上是 `TinyPoly.exe`（没有控制台窗口；Debug 构建会打开控制台以便查看日志），macOS 上是 `TinyPoly.app` 应用包，Linux 上是 `TinyPoly`。界面字体已内置，只需这一个文件（或应用包）即可运行。
+
+### 打包发布
+```sh
+cmake --build --preset release --target package
+```
+会生成 `build/<OS>/dist/TinyPoly-<版本>-<OS>`：Windows 为 `.zip`，macOS 为 `.dmg`，Linux 为 `.tar.gz`。其中包含程序、`LICENSE.txt` 和字体许可证 `LICENSE-font.txt`；Linux 包的 `share/` 下还有 `.desktop` 文件和图标。
 
 ### VS Code
 自带的 `.vscode` 配置可以按 **F5** 构建并调试。在 **运行和调试** 中选择与你的系统对应的配置。

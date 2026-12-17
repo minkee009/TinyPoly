@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(TinyPoly
-    VERSION 0.6.0
+    VERSION 0.6.1
     LANGUAGES C
 )
 
@@ -15,12 +15,38 @@ file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.c"
 )
 
-add_executable(TinyPoly ${SOURCES})
+# macOS는 TinyPoly.app 번들로 만듦 (아이콘 assets/icon.icns, Info.plist는 cmake/Info.plist.in)
+add_executable(TinyPoly MACOSX_BUNDLE ${SOURCES})
 
-# Windows: exe 파일 아이콘 (assets/icon.ico는 tools/make_icon.py로 만듦)
+# 아이콘 파일들은 tools/make_icon.py로 만듦
 if(WIN32)
+    # exe 아이콘과 버전 정보 (파일 속성 > 자세히)
     enable_language(RC)
-    target_sources(TinyPoly PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/assets/tinypoly.rc")
+    set(TINYPOLY_ICO "${CMAKE_CURRENT_SOURCE_DIR}/assets/icon.ico")
+    configure_file(cmake/tinypoly.rc.in "${CMAKE_BINARY_DIR}/gen/tinypoly.rc" @ONLY)
+    target_sources(TinyPoly PRIVATE "${CMAKE_BINARY_DIR}/gen/tinypoly.rc")
+    # Release는 콘솔 창 없이 (Debug는 로그를 보도록 콘솔을 띄움)
+    if(MSVC)
+        target_link_options(TinyPoly PRIVATE $<$<CONFIG:Release>:/SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup>)
+    else()
+        target_link_options(TinyPoly PRIVATE $<$<CONFIG:Release>:-mwindows>)
+    endif()
+elseif(APPLE)
+    set(ICNS "${CMAKE_CURRENT_SOURCE_DIR}/assets/icon.icns")
+    target_sources(TinyPoly PRIVATE "${ICNS}")
+    set_source_files_properties("${ICNS}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    set_target_properties(TinyPoly PROPERTIES
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/cmake/Info.plist.in"
+        MACOSX_BUNDLE_BUNDLE_NAME "TinyPoly"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "io.github.minkee009.tinypoly"
+        MACOSX_BUNDLE_ICON_FILE "icon.icns"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}")
+endif()
+
+# Release는 디버그 기호를 빼서 작게 (macOS 링커는 -s를 안 씀)
+if(NOT MSVC AND NOT APPLE)
+    target_link_options(TinyPoly PRIVATE $<$<CONFIG:Release>:-s>)
 endif()
 
 target_include_directories(TinyPoly PRIVATE
@@ -85,3 +111,44 @@ add_custom_target(run
     DEPENDS TinyPoly
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
     USES_TERMINAL)
+
+# 배포용: cmake --install build/<OS> --config Release --component app --prefix <폴더>
+#   (--component app: 받아서 빌드한 raylib의 헤더·라이브러리는 빼고 TinyPoly 것만)
+#   Windows  TinyPoly.exe
+#   macOS    TinyPoly.app
+#   Linux    bin/TinyPoly, share/applications/tinypoly.desktop, share/icons/.../tinypoly.png
+# 모든 OS에 LICENSE 와 글꼴 라이선스(OFL.txt)를 함께 넣음
+include(GNUInstallDirs)
+if(WIN32 OR APPLE)
+    install(TARGETS TinyPoly RUNTIME DESTINATION . COMPONENT app BUNDLE DESTINATION . COMPONENT app)
+    set(DOC_DIR .)
+else()
+    install(TARGETS TinyPoly RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT app)
+    install(FILES assets/tinypoly.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications COMPONENT app)
+    install(FILES assets/icon.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps
+            RENAME tinypoly.png COMPONENT app)
+    set(DOC_DIR ${CMAKE_INSTALL_DATADIR}/doc/tinypoly)
+endif()
+install(FILES LICENSE DESTINATION ${DOC_DIR} RENAME LICENSE.txt COMPONENT app)
+install(FILES assets/fonts/OFL.txt DESTINATION ${DOC_DIR} RENAME LICENSE-font.txt COMPONENT app)
+
+# 압축 파일: cmake --build --preset release --target package
+#   Windows/Linux는 zip/tar.gz, macOS는 dmg (TinyPoly.app을 끌어다 놓는 창)
+set(CPACK_PACKAGE_NAME "TinyPoly")
+set(CPACK_PACKAGE_VENDOR "TinyPoly")
+set(CPACK_PACKAGE_FILE_NAME "TinyPoly-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}")
+set(CPACK_PACKAGE_DIRECTORY "${CMAKE_BINARY_DIR}/dist")
+set(CPACK_STRIP_FILES ON)
+set(CPACK_COMPONENTS_ALL app)
+set(CPACK_ARCHIVE_COMPONENT_INSTALL ON)
+set(CPACK_COMPONENTS_GROUPING ALL_COMPONENTS_IN_ONE)
+set(CPACK_COMPONENT_INCLUDE_TOPLEVEL_DIRECTORY ON)
+if(WIN32)
+    set(CPACK_GENERATOR ZIP)
+elseif(APPLE)
+    set(CPACK_GENERATOR DragNDrop)
+    set(CPACK_DMG_VOLUME_NAME "TinyPoly")
+else()
+    set(CPACK_GENERATOR TGZ)
+endif()
+include(CPack)
