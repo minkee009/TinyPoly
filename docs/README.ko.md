@@ -75,6 +75,7 @@ File → **export...** 를 누르면 내보내기 창이 뜹니다. 3D 형식과
 - 도트 느낌으로 둥글린 창, 제목줄 오른쪽 닫기 버튼, 크기 조절 되는 창은 오른쪽 아래 손잡이
 - 저장·오류 같은 알림은 왼쪽 아래에 잠깐 떴다 사라짐
 - 글자 입력칸 — 깜빡이는 caret, `←` `→` `Home` `End`로 이동(`Shift`면 선택), 드래그로 선택, 더블클릭은 단어·세 번 클릭은 전체 선택, `Ctrl+A/C/X/V`
+- **언어**: English, 한국어, 日本語, 简体中文, 繁體中文. 상단 바 오른쪽 끝 ⚙ 버튼에서 고르면 저장돼서 다음에도 그대로 켜짐. 한글·일본어·중국어 파일 이름도 제대로 보임
 
 ### 도트 커서
 ![커서](cursors.png)
@@ -204,7 +205,7 @@ cmake --build --preset release      # 또는 debug
 - [ ] GIF / 스프라이트시트 내보내기
 - [ ] 프로젝트 창 폴더
 - [x] 저장 안 하고 닫을 때 경고
-- [ ] 한글 파일 이름 표시 (UI 폰트)
+- [x] 한글 파일 이름 표시 (UI 폰트)
 
 ---
 
@@ -218,5 +219,6 @@ TinyPoly는 [MIT 라이선스](../LICENSE)입니다.
 |---|---|---|---|
 | [raylib](https://github.com/raysan5/raylib) 5.5 | 창, 입력, 렌더링 | zlib | 빌드 시 CMake가 받아옴 |
 | [microui](https://github.com/rxi/microui) 2.02 | UI | MIT | `src/microui/`에 수정 없이 포함 |
+| [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font) (10px) | 다섯 언어 UI 글자 | SIL OFL 1.1 | 변환 후 "TinyPoly Pixel 10"으로 이름을 바꿔 `assets/fonts/`에 포함 |
 
 각 라이브러리의 저작권 고지는 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)에 있습니다.

@@ -75,6 +75,7 @@
 - 像素風圓角視窗，標題列右側有關閉按鈕，可調整大小的視窗右下角有拖曳控點
 - 儲存、錯誤等通知會在左下角短暫出現後淡出
 - 文字輸入框 — 閃爍的插入點，`←` `→` `Home` `End` 移動（按住 `Shift` 選取），拖曳選取，雙擊選取單字、三擊全選，`Ctrl+A/C/X/V`
+- **語言** — English、한국어、日本語、简体中文、繁體中文。在頂列最右側的 ⚙ 按鈕中選擇，會被儲存，下次啟動沿用。中文、日文、韓文檔名也能正確顯示
 
 ### 像素游標
 ![游標](cursors.png)
@@ -204,7 +205,7 @@ cmake --build --preset release      # 或 debug
 - [ ] 匯出 GIF / 精靈圖
 - [ ] 專案視窗中的資料夾
 - [x] 未儲存就關閉時的警告
-- [ ] 顯示中文等非拉丁字元的檔名（UI 字型）
+- [x] 顯示中文等非拉丁字元的檔名（UI 字型）
 
 ---
 
@@ -218,5 +219,6 @@ TinyPoly 以 [MIT 授權](../LICENSE)釋出。
 |---|---|---|---|
 | [raylib](https://github.com/raysan5/raylib) 5.5 | 視窗、輸入、算繪 | zlib | 建置時由 CMake 下載 |
 | [microui](https://github.com/rxi/microui) 2.02 | UI | MIT | 未經修改放在 `src/microui/` 中 |
+| [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font) (10px) | 五種語言的介面文字 | SIL OFL 1.1 | 轉換後改名為 "TinyPoly Pixel 10"，放在 `assets/fonts/` 中 |
 
 各函式庫的版權聲明請見 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。

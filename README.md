@@ -75,6 +75,7 @@ Colors of untextured faces are stored in a strip at the bottom of the texture PN
 - Pixel-rounded windows with a close button in the title bar, and a resize grip on resizable ones
 - Short notifications (saved, errors) pop up in the bottom-left corner and fade out
 - Text fields: blinking caret, `←` `→` `Home` `End` to move it (`Shift` selects), drag to select, double-click selects a word and triple-click everything, `Ctrl+A/C/X/V`
+- **Languages**: English, 한국어, 日本語, 简体中文, 繁體中文. Pick one with the ⚙ button at the right end of the top bar; it is saved and used next time. Korean, Japanese and Chinese file names show correctly too
 
 ### Pixel cursors
 ![Cursors](docs/cursors.png)
@@ -204,7 +205,7 @@ Debugging needs Microsoft's **C/C++ extension** (`ms-vscode.cpptools`); VS Code 
 - [ ] GIF / sprite sheet export
 - [ ] Folders in the project window
 - [x] Warning when closing without saving
-- [ ] Non-Latin file names (UI font)
+- [x] Non-Latin file names (UI font)
 
 ---
 
@@ -218,5 +219,6 @@ Libraries used:
 |---|---|---|---|
 | [raylib](https://github.com/raysan5/raylib) 5.5 | window, input, rendering | zlib | downloaded by CMake at build time |
 | [microui](https://github.com/rxi/microui) 2.02 | UI | MIT | vendored unmodified in `src/microui/` |
+| [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font) (10px) | UI text in all five languages | SIL OFL 1.1 | converted and renamed "TinyPoly Pixel 10" in `assets/fonts/` |
 
 Copyright notices for each library are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
