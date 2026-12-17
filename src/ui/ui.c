@@ -627,7 +627,7 @@ void UITooltipDraw(void) {
     /* 화면 밖으로 나가지 않게 */
     if (x + w > GetScreenWidth()) x = GetScreenWidth() - w - 2;
     if (y + h > GetScreenHeight()) y = m.y - h - 6;
-    FillRound((Rectangle){ x - PX, y - PX, w + PX * 2, h + PX * 2 }, (Color)THEME_ACCENT, 2);
+    FillRound((Rectangle){ x - PX, y - PX, w + PX * 2, h + PX * 2 }, (Color)THEME_TIP_BORDER, 2);
     FillRound((Rectangle){ x, y, w, h }, (Color)THEME_DARK, 1);
     FontDraw(g_tip, (Vector2){ x + 6, y + 4 }, (Color)THEME_TIP_TEXT);
 }
