@@ -25,6 +25,7 @@
 #define THEME_SEL         THEME_RGB(58, 92, 150)
 #define THEME_SEL_HOV     THEME_RGB(71, 112, 183)
 #define THEME_SEL_PRS     THEME_RGB(82, 131, 213)
+#define THEME_CLOSE_HOV   THEME_RGB(116, 155, 220)  /* 창 닫기 X에 올렸을 때: 같은 색조의 밝은 파랑 */
 
 /* 선 */
 #define THEME_LINE        THEME_RGB(48, 55, 66)     /* 뷰 테두리 */
