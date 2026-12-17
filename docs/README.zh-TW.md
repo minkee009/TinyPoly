@@ -161,7 +161,17 @@ cmake --build --preset release      # 或 debug
 ```sh
 cmake --build --preset release --target package
 ```
-會產生 `build/<OS>/dist/TinyPoly-<版本>-<OS>`：Windows 為 `.zip`，macOS 為 `.dmg`，Linux 為 `.tar.gz`。其中包含程式、`LICENSE.txt` 和字型授權 `LICENSE-font.txt`；Linux 套件的 `share/` 下還有 `.desktop` 檔和圖示。
+會產生 `build/<OS>/dist/TinyPoly-<版本>-<OS>`：Windows 為 `.zip`，macOS 為 `.dmg`，Linux 為 `.tar.gz`。其中包含程式、`LICENSE.txt` 和字型授權 `LICENSE-font.txt`；Linux 套件的 `share/` 下還有 `.desktop` 檔和圖示，另外還有 `install.sh`。
+
+#### 在 Linux 上安裝
+解壓縮 `.tar.gz`，執行其中的 `install.sh`：
+```sh
+tar xzf TinyPoly-<版本>-Linux.tar.gz
+cd TinyPoly-<版本>-Linux
+./install.sh                 # 安裝到 ~/.local（sudo ./install.sh：/usr/local）
+./install.sh /opt/tinypoly   # 或其他資料夾
+```
+之後 TinyPoly 會出現在應用程式選單中。腳本會把程式的完整路徑寫入選單項目，因此即使 `~/.local/bin` 還不在 `PATH` 中也能啟動（Debian 要到下次登入才會加入）。要移除，執行 `./install.sh --uninstall`；如果安裝時指定了資料夾，也要寫上同一個資料夾。
 
 ### VS Code
 內附的 `.vscode` 設定可以按 **F5** 建置並偵錯。在 **執行與偵錯** 中選擇對應你作業系統的組態。

@@ -161,7 +161,17 @@ cmake --build --preset release      # または debug
 ```sh
 cmake --build --preset release --target package
 ```
-`build/<OS>/dist/TinyPoly-<バージョン>-<OS>` ができます。Windows は `.zip`、macOS は `.dmg`、Linux は `.tar.gz`。中身はプログラムと `LICENSE.txt`、フォントのライセンス `LICENSE-font.txt`。Linux 版には `share/` の下に `.desktop` ファイルとアイコンも入ります。
+`build/<OS>/dist/TinyPoly-<バージョン>-<OS>` ができます。Windows は `.zip`、macOS は `.dmg`、Linux は `.tar.gz`。中身はプログラムと `LICENSE.txt`、フォントのライセンス `LICENSE-font.txt`。Linux 版には `share/` の下に `.desktop` ファイルとアイコン、それに `install.sh` も入ります。
+
+#### Linux へのインストール
+`.tar.gz` を展開し、中の `install.sh` を実行します。
+```sh
+tar xzf TinyPoly-<バージョン>-Linux.tar.gz
+cd TinyPoly-<バージョン>-Linux
+./install.sh                 # ~/.local へ（sudo ./install.sh: /usr/local）
+./install.sh /opt/tinypoly   # または別のフォルダへ
+```
+するとアプリメニューに TinyPoly が出ます。スクリプトがメニュー項目にプログラムのフルパスを書き込むので、`~/.local/bin` がまだ `PATH` になくても起動します（Debian では次のログイン時に追加される）。削除は `./install.sh --uninstall`。フォルダを指定してインストールした場合は同じフォルダも指定します。
 
 ### VS Code
 同梱の `.vscode` 設定で **F5** を押すとビルドとデバッグ実行ができます。**実行とデバッグ**で OS に合った構成を選んでください。

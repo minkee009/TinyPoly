@@ -161,7 +161,17 @@ The program ends up in `build/<OS>/bin/Release/` (`<OS>` is `Windows`, `Darwin` 
 ```sh
 cmake --build --preset release --target package
 ```
-This makes `build/<OS>/dist/TinyPoly-<version>-<OS>`: a `.zip` on Windows, a `.dmg` on macOS, a `.tar.gz` on Linux. Each holds the program, `LICENSE.txt` and the font license `LICENSE-font.txt`. The Linux one also has a `.desktop` file and an icon under `share/`.
+This makes `build/<OS>/dist/TinyPoly-<version>-<OS>`: a `.zip` on Windows, a `.dmg` on macOS, a `.tar.gz` on Linux. Each holds the program, `LICENSE.txt` and the font license `LICENSE-font.txt`. The Linux one also has a `.desktop` file and an icon under `share/`, and an `install.sh`.
+
+#### Installing on Linux
+Unpack the `.tar.gz` and run `install.sh` from it:
+```sh
+tar xzf TinyPoly-<version>-Linux.tar.gz
+cd TinyPoly-<version>-Linux
+./install.sh                 # to ~/.local (sudo ./install.sh: /usr/local)
+./install.sh /opt/tinypoly   # or another folder
+```
+TinyPoly then shows up in the application menu. The script writes the program's full path into the menu entry, so it starts even when `~/.local/bin` is not on `PATH` yet (on Debian it is only added at the next login). To remove it, run `./install.sh --uninstall`, with the same folder if you gave one.
 
 ### VS Code
 The included `.vscode` settings build and debug with **F5**. Pick the configuration for your OS in **Run and Debug**.
