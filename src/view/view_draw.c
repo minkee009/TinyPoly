@@ -1,6 +1,7 @@
 #include "view/view.h"
 #include "ui/font.h"
 #include "core/texture.h"
+#include "ui/theme.h"
 #include <raymath.h>
 #include <rlgl.h>
 #include <math.h>
@@ -252,7 +253,7 @@ void ViewDraw(App *a, Viewport *vp) {
                    (Vector2){ 0, 0 }, 0.0f, WHITE);
     FontDraw(T(VIEW_NAMES[vp->kind]), (Vector2){ vp->rect.x + 6, vp->rect.y + 4 }, ColorAlpha(WHITE, 0.7f));
     bool hover = CheckCollisionPointRec(GetMousePosition(), vp->rect);
-    DrawRectangleLinesEx(vp->rect, 1, hover ? (Color){ 120, 116, 150, 255 } : (Color){ 50, 48, 66, 255 });
+    DrawRectangleLinesEx(vp->rect, 1, hover ? (Color)THEME_LINE_HI : (Color)THEME_LINE);
 
     if (a->model.box.width > 0 && CheckCollisionRecs(a->model.box, vp->rect)) {
         BeginScissorMode((int)vp->rect.x, (int)vp->rect.y, (int)vp->rect.width, (int)vp->rect.height);

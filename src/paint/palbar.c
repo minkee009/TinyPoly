@@ -2,6 +2,7 @@
 #include "paint/texview.h"
 #include "ui/ui.h"
 #include "ui/font.h"
+#include "ui/theme.h"
 #include <raymath.h>
 
 #define SWATCH 22
@@ -76,12 +77,12 @@ static void DrawSwatch(Rectangle r, Color c) {
 
 void PalBarDraw(App *a) {
     Rectangle r = PalBarRect(a);
-    DrawRectangleRec(r, (Color){ 30, 28, 40, 255 });
+    DrawRectangleRec(r, (Color)THEME_TOOLBAR);
 
     /* 지금 색 두 개 (뒤가 color2) */
     Rectangle c1 = { r.x + 8, r.y + 8, 36, 36 }, c2 = { r.x + 30, r.y + 22, 36, 36 };
     DrawSwatch(c2, a->color2);
-    DrawRectangleLinesEx(c2, 2, (Color){ 20, 18, 28, 255 });
+    DrawRectangleLinesEx(c2, 2, (Color)THEME_DARK);
     DrawSwatch(c1, a->color);
     DrawRectangleLinesEx(c1, 2, WHITE);
 
@@ -90,7 +91,7 @@ void PalBarDraw(App *a) {
     for (int s = 0; s < slots; s++) {
         Rectangle cell = PalCell(a, s);
         if (s == slots - 1) {
-            DrawRectangleLinesEx(cell, 1, (Color){ 120, 116, 150, 255 });
+            DrawRectangleLinesEx(cell, 1, (Color)THEME_LINE_HI);
             FontDraw("+", (Vector2){ cell.x + (int)((cell.width - FontTextWidth("+", 1)) / 2), cell.y + (int)((cell.height - FontLineHeight()) / 2) }, WHITE);
             continue;
         }

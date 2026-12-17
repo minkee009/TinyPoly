@@ -9,7 +9,7 @@
 在四分视图中点击、拖动来制作网格，亲手绘制 128×128 的像素贴图（最大 1024×1024），<br>
 再导出为 OBJ / glTF / GLB。
 
-![version](https://img.shields.io/badge/version-0.5.5-f8c040)
+![version](https://img.shields.io/badge/version-0.5.6-f8c040)
 ![language](https://img.shields.io/badge/C23-raylib%205.5-3ca0fa)
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8474be)
 ![license](https://img.shields.io/badge/license-MIT-50d250)

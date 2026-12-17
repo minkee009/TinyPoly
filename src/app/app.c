@@ -10,6 +10,7 @@
 #include "ui/ui.h"
 #include "ui/font.h"
 #include "view/view.h"
+#include "ui/theme.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -202,12 +203,12 @@ void AppUpdate(App *a) {
 
 void AppDraw(App *a) {
     BeginDrawing();
-    ClearBackground((Color){ 12, 11, 18, 255 });
+    ClearBackground((Color)THEME_CLEAR);
     ViewUploadTexture(a);
     if (a->mode == MODE_TEXTURE) PaintDraw(a);
     for (int i = 0; i < VIEW_COUNT; i++)
         if (a->views[i].rect.width > 0) ViewDraw(a, &a->views[i]);
-    DrawRectangle(0, 0, GetScreenWidth(), TOPBAR_H, (Color){ 34, 32, 44, 255 });
+    DrawRectangle(0, 0, GetScreenWidth(), TOPBAR_H, (Color)THEME_PANEL);
     PanelToast(a);
     UIRender(a->ui);
     UITooltipDraw();
